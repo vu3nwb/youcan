@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#07080c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>youCan — Voice-First AI English Coach | Version 7</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.468.0"></script>
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                            sans: ['Inter', 'Noto Sans Malayalam', 'sans-serif'],
+                            ml: ['Noto Sans Malayalam', 'Inter', 'sans-serif']
+                        },
+                        colors: {
+                            obsidian: {
+                                950: '#07080c',
+                                900: '#0c0e16',
+                                850: '#121521',
+                                800: '#181c2b',
+                                700: '#23283d'
+                            }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        html, body {
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            font-family: 'Inter', 'Noto Sans Malayalam', sans-serif;
+        }
+        .safe-top { padding-top: max(env(safe-area-inset-top), 0.75rem); }
+        .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
+        .font-ml-text { font-family: 'Noto Sans Malayalam', 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .glass-dark {
+            background: rgba(18, 21, 33, 0.82);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .glass-light {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .orb-core {
+            background: radial-gradient(circle at 30% 30%, #818cf8 0%, #4f46e5 45%, #10b981 100%);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+        }
+        .orb-listening .orb-core {
+            background: radial-gradient(circle at 30% 30%, #34d399 0%, #10b981 50%, #059669 100%);
+            transform: scale(1.08);
+            box-shadow: 0 0 40px rgba(16, 185, 129, 0.55);
+        }
+        .orb-thinking .orb-core {
+            background: radial-gradient(circle at 30% 30%, #fbbf24 0%, #6366f1 55%, #4338ca 100%);
+            animation: orb-breathe 1.6s ease-in-out infinite;
+        }
+        .orb-speaking .orb-core {
+            background: radial-gradient(circle at 30% 30%, #a5b4fc 0%, #6366f1 45%, #0ea5e9 100%);
+            animation: orb-speak 1.1s ease-in-out infinite;
+            box-shadow: 0 0 45px rgba(99, 102, 241, 0.6);
+        }
+        @keyframes orb-breathe {
+            0%, 100% { transform: scale(0.95); }
+            50% { transform: scale(1.06); }
+        }
+        @keyframes orb-speak {
+            0%, 100% { transform: scale(1.0); }
+            50% { transform: scale(1.1); }
+        }
+        @keyframes wave-ring {
+            0% { transform: scale(0.85); opacity: 0.7; }
+            100% { transform: scale(1.65); opacity: 0; }
+        }
+        .ring-anim { animation: wave-ring 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+        .ring-anim-delay { animation: wave-ring 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite 0.6s; }
+        .slide-up-enter { animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes slideUp {
+            from { transform: translateY(16px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-obsidian-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+
+    <div class="w-full h-full max-w-md mx-auto flex flex-col relative overflow-hidden bg-white dark:bg-obsidian-950 sm:shadow-2xl sm:border-x sm:border-slate-200 dark:sm:border-obsidian-800">
+
+        <!-- Ambient Glow -->
+        <div class="pointer-events-none fixed inset-0 max-w-md mx-auto overflow-hidden z-0">
+            <div class="absolute -top-24 -left-24 w-64 h-64 bg-indigo-500/15 dark:bg-indigo-600/15 rounded-full blur-3xl"></div>
+            <div class="absolute top-1/3 -right-24 w-64 h-64 bg-emerald-500/10 dark:bg-emerald-500/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <!-- Header -->
+        <header class="relative z-20 safe-top px-4 pb-2.5 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="audio-waveform" class="w-4 h-4 text-white"></i>
+                </div>
+                <span class="font-display font-extrabold text-lg tracking-tight">you<span class="text-indigo-500 dark:text-indigo-400">Can</span></span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button id="mode-toggle-btn" class="px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/60 active:scale-95 transition">
+                    Coach
+                </button>
+                <button id="auto-listen-btn" class="px-2 py-1 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900/60 active:scale-95 transition">
+                    Auto
+                </button>
+                <button id="level-cycle-btn" class="px-2 py-1 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-obsidian-700 active:scale-95 transition">
+                    <span id="header-level">B2</span>
+                </button>
+                <button id="speed-cycle-btn" class="px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-obsidian-700 active:scale-95 transition">
+                    <span id="header-speed">1.0x</span>
+                </button>
+                <button id="theme-toggle-btn" class="w-7 h-7 rounded-full flex items-center justify-center bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-obsidian-700 active:scale-95 transition" aria-label="Toggle Theme">
+                    <i data-lucide="sun" id="theme-icon" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Views -->
+        <main class="relative z-10 flex-1 overflow-hidden flex flex-col">
+
+            <!-- ================= VIEW 1: SPEAK ================= -->
+            <section id="view-speak" class="flex-1 flex flex-col justify-between px-4 pb-3 overflow-hidden">
+                <!-- Context & Action Bar -->
+                <div class="flex items-center justify-between gap-2 shrink-0 mb-1.5">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100/90 dark:bg-obsidian-850 border border-slate-200/70 dark:border-obsidian-700 text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate max-w-[66%]">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                        <span id="active-scenario-label" class="truncate">Everyday Chat</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="end-session-btn" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-obsidian-700 active:scale-95 transition">
+                            Summary
+                        </button>
+                        <button id="new-chat-btn" class="p-1.5 rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-800 active:scale-95 transition" title="New Conversation">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Workout Lifecycle Bar -->
+                <div id="active-workout-bar" class="hidden mb-1.5 px-3 py-1.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-900/60 flex items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                        <span id="active-workout-label" class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 truncate">Workout: 0s / 120s</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button id="workout-pause-btn" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/80 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 active:scale-95 transition">Pause</button>
+                        <button id="workout-exit-btn" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-100/80 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 active:scale-95 transition">Exit</button>
+                    </div>
+                </div>
+
+                <!-- Speech Timer Bar -->
+                <div id="speech-timer-bar" class="hidden mb-2 p-2.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/60 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="timer" class="w-4 h-4 text-indigo-500"></i>
+                        <span id="timer-display" class="font-display font-bold text-sm text-indigo-700 dark:text-indigo-200">01:00</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button data-timer="60" class="timer-preset-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-600 text-white">1m</button>
+                        <button data-timer="120" class="timer-preset-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/70 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">2m</button>
+                    </div>
+                </div>
+
+                <!-- Scrollable Center Content -->
+                <div class="flex-1 flex flex-col justify-center overflow-y-auto no-scrollbar py-1 space-y-3">
+                    <!-- AI Spoken Line -->
+                    <div class="text-center px-1">
+                        <p id="ai-transcript" class="font-display text-lg sm:text-xl font-semibold leading-snug tracking-tight text-slate-900 dark:text-white">
+                            Hey! Good to hear you. Tell me how your day's going so far — just speak naturally.
+                        </p>
+                        <div class="mt-2.5 flex items-center justify-center gap-2">
+                            <button id="replay-ai-btn" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 active:scale-95 transition">
+                                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Replay
+                            </button>
+                            <button id="toggle-ai-ml-btn" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/60 active:scale-95 transition font-ml-text">
+                                <i data-lucide="languages" class="w-3.5 h-3.5"></i> മലയാളം
+                            </button>
+                        </div>
+                        <p id="ai-ml-hint" class="hidden mt-1.5 text-xs text-indigo-600 dark:text-indigo-300 font-ml-text px-3"></p>
+                    </div>
+
+                    <!-- User Transcript -->
+                    <div id="user-transcript-wrap" class="hidden text-center px-3">
+                        <p class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold mb-0.5">You said</p>
+                        <p id="user-transcript" class="text-xs text-slate-500 dark:text-slate-400 italic"></p>
+                    </div>
+
+                    <!-- Pace & Filler Tracker -->
+                    <div id="pace-filler-bar" class="hidden flex items-center justify-center gap-2">
+                        <span id="metric-wpm" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">
+                            <i data-lucide="gauge" class="w-3 h-3"></i> 0 WPM
+                        </span>
+                        <span id="metric-fillers" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
+                            <i data-lucide="alert-circle" class="w-3 h-3"></i> 0 Fillers
+                        </span>
+                    </div>
+
+                    <!-- Fluency Score Card -->
+                    <div id="score-card" class="hidden space-y-1">
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="rounded-2xl p-2 text-center bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700">
+                                <div id="score-fluency" class="font-display font-extrabold text-sm text-emerald-500">-</div>
+                                <div class="text-[9px] text-slate-400 font-semibold uppercase">Fluency</div>
+                            </div>
+                            <div class="rounded-2xl p-2 text-center bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700">
+                                <div id="score-grammar" class="font-display font-extrabold text-sm text-indigo-500">-</div>
+                                <div class="text-[9px] text-slate-400 font-semibold uppercase">Grammar</div>
+                            </div>
+                            <div class="rounded-2xl p-2 text-center bg-slate-50 dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700">
+                                <div id="score-vocab" class="font-display font-extrabold text-sm text-amber-500">-</div>
+                                <div class="text-[9px] text-slate-400 font-semibold uppercase">Vocab</div>
+                            </div>
+                        </div>
+                        <p class="text-[9px] text-center text-slate-400">AI conversational estimate (transcript-based, not a certified test)</p>
+                    </div>
+
+                    <!-- Floating Spoken Upgrade Card -->
+                    <div id="upgrade-card" class="hidden slide-up-enter rounded-3xl p-3.5 bg-white/95 dark:bg-obsidian-850/95 border border-slate-200/80 dark:border-obsidian-700 shadow-lg space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span id="upgrade-status-badge" class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">✦ Natural Upgrade</span>
+                            <button id="speak-rephrase-btn" class="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-obsidian-700 text-slate-500 active:scale-90 transition">
+                                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <p id="upgrade-rephrase" class="text-xs font-semibold text-slate-900 dark:text-white leading-snug"></p>
+
+                        <div id="native-contrast-row" class="hidden text-[11px] rounded-xl p-2 bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40">
+                            <span class="text-rose-500 line-through" id="contrast-avoid"></span>
+                            <span class="mx-1 text-slate-400">→</span>
+                            <span class="text-emerald-600 dark:text-emerald-400 font-semibold" id="contrast-say"></span>
+                        </div>
+
+                        <div id="upgrade-pv-row" class="hidden flex items-start gap-2 rounded-xl p-2 bg-indigo-50/70 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/50">
+                            <i data-lucide="zap" class="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5"></i>
+                            <p id="upgrade-pv-text" class="text-[11px] text-indigo-800 dark:text-indigo-200 leading-relaxed"></p>
+                        </div>
+
+                        <button id="upgrade-ml-toggle" class="w-full flex items-center justify-between pt-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 font-ml-text">
+                            <span>മലയാളം വിശദീകരണം</span>
+                            <i data-lucide="chevron-down" id="upgrade-ml-chevron" class="w-3.5 h-3.5 transition-transform"></i>
+                        </button>
+                        <p id="upgrade-ml-text" class="hidden text-[11px] text-indigo-600 dark:text-indigo-300 font-ml-text pt-1 border-t border-slate-100 dark:border-obsidian-700"></p>
+                    </div>
+                </div>
+
+                <!-- Voice Orb -->
+                <div class="shrink-0 pt-1 pb-1 flex flex-col items-center justify-center">
+                    <p id="orb-status-text" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-2 tracking-wide text-center">
+                        Tap orb to speak
+                    </p>
+                    <div id="orb-wrapper" class="relative flex items-center justify-center w-22 h-22">
+                        <div id="orb-ring-1" class="hidden absolute inset-0 rounded-full border-2 border-emerald-400/60 ring-anim"></div>
+                        <div id="orb-ring-2" class="hidden absolute inset-0 rounded-full border-2 border-indigo-400/50 ring-anim-delay"></div>
+                        <button id="voice-orb-btn" class="orb-core relative z-10 w-18 h-18 rounded-full flex items-center justify-center text-white shadow-2xl shadow-indigo-500/30 active:scale-95 focus:outline-none" style="width:4.5rem;height:4.5rem;" aria-label="Tap to Speak">
+                            <i data-lucide="mic" id="orb-icon" class="w-7 h-7"></i>
+                        </button>
+                    </div>
+                    <button id="demo-speak-btn" class="mt-2 px-3 py-1 rounded-full text-[10px] font-semibold bg-indigo-50 dark:bg-obsidian-800 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-obsidian-700 active:scale-95 transition">
+                        ✨ Preview Test: Simulate Speaking
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 2: LEARN ================= -->
+            <section id="view-learn" class="hidden flex-1 flex flex-col px-4 pt-2 pb-4 overflow-y-auto no-scrollbar space-y-4">
+                <!-- Daily Speaking Workout -->
+                <div class="rounded-3xl p-4 bg-gradient-to-br from-indigo-600 to-emerald-600 text-white shadow-lg">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-100">Daily Speaking Workout</span>
+                        <span id="workout-progress-label" class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full">0 / 3</span>
+                    </div>
+                    <p id="daily-objective-text" class="text-[11px] text-indigo-50/95 mb-2.5 leading-snug">Today's Goal: Speak clearly and build natural flow.</p>
+                    <div class="space-y-1.5">
+                        <button id="wo-warmup" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-semibold transition">
+                            <span>1. Warm-up Chat (2 min)</span>
+                            <span id="wo-check-warmup" class="text-[10px] opacity-90">0s / 120s</span>
+                        </button>
+                        <button id="wo-think" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-semibold transition">
+                            <span>2. Think in English (5 Qs · 3✓)</span>
+                            <span id="wo-check-think" class="text-[10px] opacity-90">0/5 Qs</span>
+                        </button>
+                        <button id="wo-speech" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-semibold transition">
+                            <span>3. Speech Challenge (1 min)</span>
+                            <span id="wo-check-speech" class="text-[10px] opacity-90">0s / 60s</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Think in English -->
+                <div class="rounded-3xl p-4 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 shrink-0">Think in English</span>
+                            <span id="tie-meta-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-obsidian-800 text-slate-500 dark:text-slate-300 truncate">B2 · Everyday</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <select id="tie-filter-select" class="text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 border-0 focus:outline-none">
+                                <option value="smart">Smart</option>
+                                <option value="all">All (105)</option>
+                                <option value="A1">A1</option>
+                                <option value="A2">A2</option>
+                                <option value="B1">B1</option>
+                                <option value="B2">B2</option>
+                                <option value="C1">C1</option>
+                            </select>
+                            <button id="tie-next-btn" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 disabled:opacity-40">Next →</button>
+                        </div>
+                    </div>
+                    <p id="tie-stats-bar" class="text-[10px] font-medium text-slate-400">Evaluated: 0/5 · Correct: 0/3 · Attempts: 0</p>
+                    <p id="tie-ml" class="text-sm font-semibold font-ml-text text-slate-900 dark:text-white leading-snug"></p>
+                    <p id="tie-hint-box" class="hidden text-[11px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-2 rounded-xl"></p>
+                    <p id="tie-user-said" class="hidden text-[11px] italic text-slate-500 dark:text-slate-400"></p>
+                    <p id="tie-feedback" class="hidden text-xs font-medium text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 p-2.5 rounded-xl"></p>
+                    <p id="tie-natural" class="hidden text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 p-2.5 rounded-xl"></p>
+                    <div class="flex gap-1.5">
+                        <button id="tie-speak-answer-btn" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-500 text-white text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1 disabled:opacity-50">
+                            <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                            <span id="tie-speak-label">Speak Answer</span>
+                        </button>
+                        <button id="tie-hint-btn" class="px-2.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-xs font-bold text-amber-700 dark:text-amber-300 active:scale-95 transition">Hint</button>
+                        <button id="tie-reveal-btn" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 text-xs font-bold text-slate-700 dark:text-slate-200 active:scale-95 transition">Ans</button>
+                        <button id="tie-speak-btn" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 text-xs font-bold text-slate-700 dark:text-slate-200 active:scale-95 transition" title="Listen">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom Scenario Generator -->
+                <div class="rounded-3xl p-4 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 space-y-2">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Custom Situation Generator</span>
+                    <div class="flex gap-2">
+                        <input id="custom-scenario-input" type="text" placeholder="e.g., International conference Q&A..." class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-slate-900 dark:text-white focus:outline-none">
+                        <button id="custom-scenario-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0 active:scale-95 transition">Go</button>
+                    </div>
+                </div>
+
+                <!-- Real Situations List -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">Real-Life & Academic Modes</h3>
+                    <div id="situations-list" class="space-y-2.5 pb-2"></div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 3: SHADOW LAB ================= -->
+            <section id="view-phrasal" class="hidden flex-1 flex flex-col px-4 pt-2 pb-4 overflow-y-auto no-scrollbar">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="font-display text-xl font-bold tracking-tight">Shadow Lab</h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Phrasal verbs & natural expressions.</p>
+                    </div>
+                    <span id="pv-counter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">1 / 12</span>
+                </div>
+
+                <div class="flex-1 flex flex-col justify-center">
+                    <div class="rounded-3xl p-5 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 shadow-lg space-y-3.5">
+                        <div class="flex items-center justify-between">
+                            <span id="pv-level-badge" class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300">B1 Spoken</span>
+                            <span id="pv-mastered-badge" class="hidden text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">✓ Mastered</span>
+                        </div>
+                        <div class="text-center py-1">
+                            <h3 id="pv-verb" class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">bring up</h3>
+                            <p id="pv-meaning" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5"></p>
+                        </div>
+                        <div class="rounded-2xl p-3 bg-slate-50 dark:bg-obsidian-800 border border-slate-100 dark:border-obsidian-700">
+                            <p id="pv-example" class="text-xs font-medium text-slate-800 dark:text-slate-200 italic text-center"></p>
+                        </div>
+                        <div class="flex items-center justify-center gap-2">
+                            <button id="pv-audio-btn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 active:scale-95 transition">
+                                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Listen
+                            </button>
+                            <button id="pv-ml-toggle" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 font-ml-text active:scale-95 transition">
+                                <i data-lucide="languages" class="w-3.5 h-3.5"></i> മലയാളം
+                            </button>
+                        </div>
+                        <p id="pv-ml-text" class="hidden text-center text-xs text-indigo-600 dark:text-indigo-300 font-ml-text"></p>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button id="pv-shadow-btn" class="py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-obsidian-950 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i data-lucide="repeat" class="w-3.5 h-3.5"></i> Shadow AI
+                            </button>
+                            <button id="pv-say-btn" class="py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                                <span id="pv-say-label">Say It Aloud</span>
+                            </button>
+                        </div>
+                        <p id="pv-feedback" class="hidden text-center text-xs font-medium text-emerald-600 dark:text-emerald-400 pt-1"></p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-3">
+                    <button id="pv-prev-btn" class="flex-1 py-2.5 rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
+                    </button>
+                    <button id="pv-next-btn" class="flex-1 py-2.5 rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+                        Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 4: PROGRESS ================= -->
+            <section id="view-progress" class="hidden flex-1 flex flex-col px-4 pt-2 pb-4 overflow-y-auto no-scrollbar space-y-4">
+                <div>
+                    <h2 class="font-display text-xl font-bold tracking-tight">Your Progress</h2>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Track fluency, mistakes & daily streak.</p>
+                </div>
+
+                <div class="rounded-3xl p-4 bg-gradient-to-br from-indigo-600 to-emerald-600 text-white shadow-lg">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-indigo-100">Current Streak</p>
+                    <div class="flex items-baseline gap-2 mt-0.5">
+                        <span id="stat-streak" class="font-display text-4xl font-extrabold">0</span>
+                        <span class="text-xs font-medium text-indigo-100">days speaking</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="rounded-3xl p-3.5 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700">
+                        <div id="stat-minutes" class="font-display text-2xl font-extrabold">0.0</div>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Minutes Spoken Today</div>
+                    </div>
+                    <div class="rounded-3xl p-3.5 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700">
+                        <div id="stat-pvs" class="font-display text-2xl font-extrabold">0 / 12</div>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Expressions Retained</div>
+                    </div>
+                </div>
+
+                <!-- Weekly AI Learning Report -->
+                <div class="rounded-3xl p-4 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Weekly Report (7 Days)</span>
+                        <span class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-obsidian-800 text-slate-500">Measured Stats</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5 text-center">
+                        <div class="p-2 rounded-xl bg-slate-50 dark:bg-obsidian-800">
+                            <div id="weekly-mins" class="font-display font-bold text-sm text-indigo-600 dark:text-indigo-400">0m</div>
+                            <div class="text-[8px] text-slate-400 uppercase font-bold">Spoken</div>
+                        </div>
+                        <div class="p-2 rounded-xl bg-slate-50 dark:bg-obsidian-800">
+                            <div id="weekly-evals" class="font-display font-bold text-sm text-emerald-600 dark:text-emerald-400">0</div>
+                            <div class="text-[8px] text-slate-400 uppercase font-bold">Evaluated</div>
+                        </div>
+                        <div class="p-2 rounded-xl bg-slate-50 dark:bg-obsidian-800">
+                            <div id="weekly-revised" class="font-display font-bold text-sm text-amber-600 dark:text-amber-400">0</div>
+                            <div class="text-[8px] text-slate-400 uppercase font-bold">Revised</div>
+                        </div>
+                        <div class="p-2 rounded-xl bg-slate-50 dark:bg-obsidian-800">
+                            <div id="weekly-retained" class="font-display font-bold text-sm text-sky-600 dark:text-sky-400">0</div>
+                            <div class="text-[8px] text-slate-400 uppercase font-bold">Retained</div>
+                        </div>
+                    </div>
+                    <p id="weekly-lifetime" class="text-[10px] text-slate-500 dark:text-slate-400 text-center"></p>
+                    <div id="weekly-bars" class="flex items-end justify-between gap-1 h-12 px-1"></div>
+                    <div class="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 space-y-1">
+                        <p class="text-[10px] font-bold text-indigo-600 dark:text-indigo-300">Top Focus Area: <span id="weekly-top-cat" class="font-extrabold">General Fluency</span></p>
+                        <p id="weekly-rec" class="text-[10px] text-slate-600 dark:text-slate-300 leading-snug"></p>
+                    </div>
+                </div>
+
+                <!-- Level Selector -->
+                <div class="rounded-3xl p-4 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Fluency Target</span>
+                        <span id="stat-level-label" class="text-[11px] font-bold text-indigo-500">B2 Upper-Int.</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button data-set-level="B1" class="prog-level-btn py-2 rounded-xl text-xs font-bold border transition">B1</button>
+                        <button data-set-level="B2" class="prog-level-btn py-2 rounded-xl text-xs font-bold border transition">B2</button>
+                        <button data-set-level="C1" class="prog-level-btn py-2 rounded-xl text-xs font-bold border transition">C1</button>
+                    </div>
+                </div>
+
+                <!-- Smart Revision -->
+                <div class="rounded-3xl p-4 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Smart Revision</span>
+                        <button id="clear-mistakes-btn" class="text-[10px] font-bold text-rose-500">Clear</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button id="rev-filter-due" class="rev-tab-btn py-1.5 rounded-xl text-[10px] font-bold bg-indigo-600 text-white transition">Due (0)</button>
+                        <button id="rev-filter-learning" class="rev-tab-btn py-1.5 rounded-xl text-[10px] font-bold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 transition">Learning (0)</button>
+                        <button id="rev-filter-retained" class="rev-tab-btn py-1.5 rounded-xl text-[10px] font-bold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 transition">Retained (0)</button>
+                    </div>
+                    <p id="rev-status-banner" class="hidden text-[11px] font-medium p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-200"></p>
+                    <div class="flex gap-2 text-xs my-2">
+                        <button id="yc-export" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 font-semibold">Export progress</button>
+                        <button id="yc-import" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 font-semibold">Import progress</button>
+                        <input id="yc-import-file" type="file" accept="application/json" hidden>
+                    </div>
+                    <p class="text-[10px] text-slate-400">Learning data stays in this browser. API keys are excluded from backups. Legacy weekly counters may include non-distinct attempts.</p>
+                    <div id="mistake-bank-list" class="space-y-2 max-h-56 overflow-y-auto no-scrollbar"></div>
+                </div>
+
+                <!-- Gemini API Key Settings -->
+                <div class="rounded-3xl p-4 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 mb-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-500"></i> Gemini API Key
+                        </span>
+                        <span id="api-key-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-obsidian-800 text-slate-500">Optional</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mb-2 font-ml-text">നാച്ചുറൽ AI വോയിസിനും തത്സമയ മറുപടികൾക്കും കീ നൽകുക.</p>
+                    <div class="flex gap-2">
+                        <input id="api-key-input" type="password" placeholder="Paste AIzaSy... key" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 focus:outline-none">
+                        <button id="save-api-key-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0 active:scale-95 transition">Save</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="relative z-20 safe-bottom px-2 pt-1.5 glass-light dark:glass-dark border-t border-slate-200/80 dark:border-obsidian-800 shrink-0">
+            <div class="grid grid-cols-4 gap-1">
+                <button data-tab="speak" class="nav-tab flex flex-col items-center justify-center py-2 rounded-2xl text-indigo-600 dark:text-indigo-400 transition">
+                    <i data-lucide="mic" class="w-5 h-5 mb-0.5"></i>
+                    <span class="text-[10px] font-bold">Speak</span>
+                </button>
+                <button data-tab="learn" class="nav-tab flex flex-col items-center justify-center py-2 rounded-2xl text-slate-400 dark:text-slate-500 transition">
+                    <i data-lucide="compass" class="w-5 h-5 mb-0.5"></i>
+                    <span class="text-[10px] font-semibold">Learn</span>
+                </button>
+                <button data-tab="phrasal" class="nav-tab flex flex-col items-center justify-center py-2 rounded-2xl text-slate-400 dark:text-slate-500 transition">
+                    <i data-lucide="layers" class="w-5 h-5 mb-0.5"></i>
+                    <span class="text-[10px] font-semibold">Shadow Lab</span>
+                </button>
+                <button data-tab="progress" class="nav-tab flex flex-col items-center justify-center py-2 rounded-2xl text-slate-400 dark:text-slate-500 transition">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 mb-0.5"></i>
+                    <span class="text-[10px] font-semibold">Progress</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Session Summary Modal -->
+        <div id="summary-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-5">
+            <div class="w-full max-w-sm rounded-3xl p-5 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 shadow-2xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display font-bold text-lg">Session Summary</h3>
+                    <button id="close-summary-btn" class="p-1 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-800">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-obsidian-800">
+                        <div id="sum-turns" class="font-display font-extrabold text-lg">0</div>
+                        <div class="text-[9px] text-slate-400 uppercase font-bold">Turns</div>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-obsidian-800">
+                        <div id="sum-mins" class="font-display font-extrabold text-lg">0.0</div>
+                        <div class="text-[9px] text-slate-400 uppercase font-bold">Minutes</div>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-obsidian-800">
+                        <div id="sum-fillers" class="font-display font-extrabold text-lg">0</div>
+                        <div class="text-[9px] text-slate-400 uppercase font-bold">Fillers</div>
+                    </div>
+                </div>
+                <p id="sum-expressions" class="text-xs text-slate-600 dark:text-slate-300"></p>
+                <div id="sum-mistakes-wrap" class="hidden space-y-1.5 pt-1 border-t border-slate-100 dark:border-obsidian-700">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-rose-500">Top Corrections This Session</p>
+                    <div id="sum-mistakes-list" class="space-y-1 max-h-28 overflow-y-auto no-scrollbar text-[11px]"></div>
+                </div>
+                <p id="sum-next-focus" class="text-[11px] text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 p-2.5 rounded-xl font-medium"></p>
+                <button id="summary-done-btn" class="w-full py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-bold">Keep Practicing</button>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-obsidian-950 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap"></div>
+    </div>
+
+    <script>
+        // --- Safe Utilities ---
+        function safeGet(k, fb = null) { try { const v = localStorage.getItem(k); return v !== null ? v : fb; } catch { return fb; } }
+        function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+        function safeRemove(k) { try { localStorage.removeItem(k); } catch {} }
+        function safeJsonParse(raw, fb) { try { return raw ? JSON.parse(raw) : fb; } catch { return fb; } }
+        function safeCreateIcons() { if (window.lucide && typeof window.lucide.createIcons === 'function') { try { window.lucide.createIcons(); } catch {} } }
+        function escapeHTML(str) { const d = document.createElement('div'); d.textContent = String(str ?? ''); return d.innerHTML; }
+
+        function getTodayStr() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+        function addDaysStr(dateStr, days) {
+            const parts = String(dateStr || getTodayStr()).split('-').map(Number);
+            const d = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+            d.setDate(d.getDate() + days);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+        function dayDiff(fromStr, toStr) {
+            const a = String(fromStr).split('-').map(Number);
+            const b = String(toStr).split('-').map(Number);
+            const da = new Date(a[0], (a[1] || 1) - 1, a[2] || 1);
+            const db = new Date(b[0], (b[1] || 1) - 1, b[2] || 1);
+            return Math.round((db - da) / 86400000);
+        }
+
+        const defaultApiKey = "";
+        const TEXT_MODELS = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+        const TTS_MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
+        const getApiKey = () => safeGet('youcan_api_key', defaultApiKey) || defaultApiKey;
+        const getGeminiUrl = (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${getApiKey()}`;
+        const FILLER_REGEX = /\b(um|uh|er|like|you know|actually|basically|literally)\b/gi;
+
+        const LEVELS = ['B1', 'B2', 'C1'];
+        const LEVEL_NAMES = { B1: 'B1 Intermediate', B2: 'B2 Upper-Int.', C1: 'C1 Advanced' };
+        const SPEEDS = [0.85, 1.0, 1.15];
+        const REVISION_INTERVALS = [1, 3, 7, 14, 30];
+
+        const MISTAKE_CATEGORIES = {
+            tense: 'Tense',
+            articles: 'Articles',
+            prepositions: 'Prepositions',
+            agreement: 'Subject-Verb',
+            word_order: 'Word Order',
+            vocabulary: 'Vocabulary',
+            natural_expression: 'Natural Expression'
+        };
+
+        const CATEGORY_OBJECTIVES = {
+            tense: 'Use consistent past and present tenses in your answers today.',
+            articles: 'Pay attention to "a", "an", and "the" before singular nouns.',
+            prepositions: 'Focus on natural prepositions like "in", "on", "at", and "to".',
+            agreement: 'Check subject-verb agreement ("he goes", "she does not").',
+            word_order: 'Keep natural English word order, especially in questions.',
+            vocabulary: 'Try replacing one repeated word with a sharper expression.',
+            natural_expression: 'Replace literal translations with everyday spoken phrases.'
+        };
+
+        const SITUATIONS = [
+            { id: 'public_speaking', title: 'Public Speaking / Speech', ml: '1–2 മിനിറ്റ് പ്രസംഗിച്ചു പഠിക്കാം', icon: 'mic-2', color: 'from-violet-600 to-indigo-600', prompt: 'Act as a public speaking coach. Give a clear everyday topic and evaluate structure, clarity, pauses, and vocabulary.' },
+            { id: 'academic', title: 'Academic / Seminar Q&A', ml: 'കോളേജ് സെമിനാർ / റിസർച്ച് അവതരണം', icon: 'graduation-cap', color: 'from-sky-500 to-indigo-500', prompt: 'Roleplay a seminar audience member or professor asking thoughtful follow-up questions about the user’s topic or research.' },
+            { id: 'interview', title: 'Job & Campus Interview', ml: 'ഇന്റർവ്യൂ ചോദ്യങ്ങൾക്ക് ഉത്തരം പറയാം', icon: 'briefcase', color: 'from-emerald-500 to-teal-500', prompt: 'Conduct a realistic, friendly job interview. Ask one clear question at a time.' },
+            { id: 'catchup', title: 'Catching up with a friend', ml: 'സുഹൃത്തുമായി വിശേഷങ്ങൾ പങ്കുവയ്ക്കാം', icon: 'coffee', color: 'from-amber-500 to-orange-500', prompt: 'You are an old friend catching up over coffee. Keep it warm, natural, and casual.' },
+            { id: 'debate', title: 'Polite Debate & Opinions', ml: 'അഭിപ്രായങ്ങൾ യുക്തിസഹമായി പറയാം', icon: 'message-circle', color: 'from-rose-500 to-pink-500', prompt: 'Discuss a modern everyday topic and respectfully offer a counter-perspective to encourage longer answers.' },
+            { id: 'storytelling', title: 'Weekend Storytelling', ml: 'അനുഭവങ്ങൾ കഥ പോലെ പറയാം', icon: 'sparkles', color: 'from-purple-500 to-fuchsia-500', prompt: 'Ask the user to tell a quick, engaging story about something that happened recently.' }
+        ];
+
+        const THINK_IN_ENGLISH = [
+            { id: 't001', level: 'A1', ctx: 'Everyday', cat: 'natural_expression', ml: 'എനിക്ക് വെള്ളം കുടിക്കണം.', natural: "I want to drink some water." },
+            { id: 't002', level: 'A1', ctx: 'Everyday', cat: 'natural_expression', ml: 'ലൈറ്റ് ഓൺ ചെയ്യാമോ?', natural: "Could you turn on the light?" },
+            { id: 't003', level: 'A1', ctx: 'Everyday', cat: 'natural_expression', ml: 'ഫാൻ ഓഫ് ചെയ്യൂ.', natural: "Please turn off the fan." },
+            { id: 't004', level: 'A1', ctx: 'Everyday', cat: 'vocabulary', ml: 'എനിക്ക് ഒരു സംശയമുണ്ട്.', natural: "I have a question." },
+            { id: 't005', level: 'A1', ctx: 'Everyday', cat: 'agreement', ml: 'അവന് കാപ്പി ഇഷ്ടമല്ല.', natural: "He doesn't like coffee." },
+            { id: 't006', level: 'A1', ctx: 'Everyday', cat: 'articles', ml: 'എനിക്ക് ഒരു സഹോദരനും ഒരു സഹോദരിയും ഉണ്ട്.', natural: "I have a brother and a sister." },
+            { id: 't007', level: 'A1', ctx: 'Everyday', cat: 'word_order', ml: 'നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്?', natural: "Where do you live?" },
+            { id: 't008', level: 'A1', ctx: 'Everyday', cat: 'prepositions', ml: 'ഞാൻ വീട്ടിൽ ഉണ്ട്.', natural: "I am at home." },
+            { id: 't009', level: 'A1', ctx: 'Everyday', cat: 'tense', ml: 'ഞാൻ ദിവസവും രാവിലെ ആറ് മണിക്ക് എഴുന്നേൽക്കും.', natural: "I wake up at six every morning." },
+            { id: 't010', level: 'A1', ctx: 'Everyday', cat: 'word_order', ml: 'ഇപ്പോൾ സമയം എത്രയായി?', natural: "What time is it now?" },
+            { id: 't011', level: 'A1', ctx: 'Travel', cat: 'word_order', ml: 'ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?', natural: "Where is the bus stop?" },
+            { id: 't012', level: 'A1', ctx: 'Travel', cat: 'vocabulary', ml: 'ഇതിന് എത്ര രൂപയാണ്?', natural: "How much does this cost?" },
+            { id: 't013', level: 'A1', ctx: 'Everyday', cat: 'natural_expression', ml: 'എനിക്ക് നല്ല വിശപ്പുണ്ട്.', natural: "I'm really hungry." },
+            { id: 't014', level: 'A1', ctx: 'Everyday', cat: 'natural_expression', ml: 'എനിക്ക് നല്ല ക്ഷീണം തോന്നുന്നു.', natural: "I feel very tired." },
+            { id: 't015', level: 'A1', ctx: 'College', cat: 'articles', ml: 'എനിക്ക് ഒരു പുതിയ പുസ്തകം വേണം.', natural: "I need a new book." },
+            { id: 't016', level: 'A1', ctx: 'College', cat: 'agreement', ml: 'അവൾ എന്റെ ക്ലാസ്മേറ്റാണ്.', natural: "She is my classmate." },
+            { id: 't017', level: 'A1', ctx: 'Everyday', cat: 'prepositions', ml: 'മേശപ്പുറത്ത് ഒരു ഫോൺ ഉണ്ട്.', natural: "There is a phone on the table." },
+            { id: 't018', level: 'A1', ctx: 'Everyday', cat: 'natural_expression', ml: 'ഞാൻ കുറച്ച് വൈകും.', natural: "I'll be a little late." },
+            { id: 't019', level: 'A1', ctx: 'Everyday', cat: 'word_order', ml: 'നിങ്ങൾ എന്താണ് കഴിക്കുന്നത്?', natural: "What are you eating?" },
+            { id: 't020', level: 'A1', ctx: 'Everyday', cat: 'natural_expression', ml: 'ദയവായി ഒന്നുകൂടി പറയാമോ?', natural: "Could you say that again, please?" },
+            { id: 't021', level: 'A1', ctx: 'Everyday', cat: 'natural_expression', ml: 'ഇത് വളരെ രുചികരമാണ്.', natural: "This tastes really good." },
+            { id: 't022', level: 'A2', ctx: 'College', cat: 'tense', ml: 'എനിക്ക് ഇന്ന് കോളേജിൽ പോകേണ്ടതുണ്ട്.', natural: "I have to go to college today." },
+            { id: 't023', level: 'A2', ctx: 'Everyday', cat: 'tense', ml: 'ഞാൻ ഇന്നലെ എന്റെ സുഹൃത്തിനെ കണ്ടു.', natural: "I met my friend yesterday." },
+            { id: 't024', level: 'A2', ctx: 'Everyday', cat: 'natural_expression', ml: 'എനിക്ക് ഇംഗ്ലീഷ് സംസാരിക്കാൻ അല്പം ഭയമാണ്.', natural: "I'm a bit nervous about speaking English." },
+            { id: 't025', level: 'A2', ctx: 'Travel', cat: 'tense', ml: 'ഞാൻ കഴിഞ്ഞ ആഴ്ച കൊച്ചിയിൽ പോയി.', natural: "I went to Kochi last week." },
+            { id: 't026', level: 'A2', ctx: 'Everyday', cat: 'prepositions', ml: 'ഞാൻ ബസ്സിനായി കാത്തിരിക്കുകയാണ്.', natural: "I'm waiting for the bus." },
+            { id: 't027', level: 'A2', ctx: 'Everyday', cat: 'tense', ml: 'മഴ പെയ്യാൻ തുടങ്ങുകയാണ്.', natural: "It's starting to rain." },
+            { id: 't028', level: 'A2', ctx: 'College', cat: 'word_order', ml: 'നാളെ ക്ലാസ് ഉണ്ടോ?', natural: "Do we have class tomorrow?" },
+            { id: 't029', level: 'A2', ctx: 'Everyday', cat: 'agreement', ml: 'അവൻ എല്ലാ ദിവസവും ജോലിക്ക് പോകുന്നു.', natural: "He goes to work every day." },
+            { id: 't030', level: 'A2', ctx: 'Everyday', cat: 'tense', ml: 'ഞാൻ രാവിലെ ചായ കുടിച്ചില്ല.', natural: "I didn't have tea this morning." },
+            { id: 't031', level: 'A2', ctx: 'Travel', cat: 'prepositions', ml: 'ട്രെയിൻ അഞ്ച് മണിക്ക് എത്തും.', natural: "The train arrives at five o'clock." },
+            { id: 't032', level: 'A2', ctx: 'Everyday', cat: 'articles', ml: 'അവൾ ഒരു നല്ല ഡോക്ടറാണ്.', natural: "She is a good doctor." },
+            { id: 't033', level: 'A2', ctx: 'Everyday', cat: 'natural_expression', ml: 'നിങ്ങളുടെ ദിവസം എങ്ങനെയുണ്ടായിരുന്നു?', natural: "How was your day?" },
+            { id: 't034', level: 'A2', ctx: 'College', cat: 'tense', ml: 'ഞാൻ അസൈൻമെന്റ് പൂർത്തിയാക്കി.', natural: "I finished my assignment." },
+            { id: 't035', level: 'A2', ctx: 'Everyday', cat: 'word_order', ml: 'നീ എപ്പോഴാണ് വീട്ടിൽ എത്തിയത്?', natural: "When did you get home?" },
+            { id: 't036', level: 'A2', ctx: 'Everyday', cat: 'prepositions', ml: 'അവൻ തിങ്കളാഴ്ച വരും.', natural: "He will come on Monday." },
+            { id: 't037', level: 'A2', ctx: 'Travel', cat: 'vocabulary', ml: 'എനിക്ക് ഒരു ജനലിനടുത്തുള്ള സീറ്റ് വേണം.', natural: "I'd like a window seat, please." },
+            { id: 't038', level: 'A2', ctx: 'Everyday', cat: 'tense', ml: 'ഞാൻ എന്റെ താക്കോൽ മറന്നുപോയി.', natural: "I forgot my keys." },
+            { id: 't039', level: 'A2', ctx: 'Everyday', cat: 'natural_expression', ml: 'എനിക്ക് പനിയാണ്.', natural: "I have a fever." },
+            { id: 't040', level: 'A2', ctx: 'Everyday', cat: 'natural_expression', ml: 'ഇന്ന് വളരെ ചൂടാണ്.', natural: "It's really hot today." },
+            { id: 't041', level: 'A2', ctx: 'Everyday', cat: 'prepositions', ml: 'എനിക്ക് സംഗീതം കേൾക്കാൻ ഇഷ്ടമാണ്.', natural: "I love listening to music." },
+            { id: 't042', level: 'A2', ctx: 'Everyday', cat: 'word_order', ml: 'എനിക്ക് കുറച്ച് സഹായം ചെയ്യാമോ?', natural: "Could you help me for a moment?" },
+            { id: 't043', level: 'B1', ctx: 'Everyday', cat: 'natural_expression', ml: 'ഇന്ന് എനിക്ക് കോളേജിൽ പോകാൻ തോന്നുന്നില്ല.', natural: "I don't feel like going to college today." },
+            { id: 't044', level: 'B1', ctx: 'Workplace', cat: 'natural_expression', ml: 'നാളെ എനിക്ക് ഒരു മീറ്റിംഗ് ഉണ്ട്.', natural: "I have a meeting tomorrow." },
+            { id: 't045', level: 'B1', ctx: 'Everyday', cat: 'tense', ml: 'ഞാൻ കുറേ നാളായി അവനെ കണ്ടിട്ടില്ല.', natural: "I haven't seen him in a long time." },
+            { id: 't046', level: 'B1', ctx: 'Everyday', cat: 'prepositions', ml: 'നമുക്ക് ഈ വിഷയത്തെക്കുറിച്ച് സംസാരിക്കാം.', natural: "Let's discuss this issue." },
+            { id: 't047', level: 'B1', ctx: 'College', cat: 'tense', ml: 'ഞാൻ മൂന്ന് വർഷമായി ഇവിടെ പഠിക്കുകയാണ്.', natural: "I've been studying here for three years." },
+            { id: 't048', level: 'B1', ctx: 'Workplace', cat: 'vocabulary', ml: 'എനിക്ക് ഒരു ദിവസം അവധി എടുക്കണം.', natural: "I need to take a day off." },
+            { id: 't049', level: 'B1', ctx: 'Everyday', cat: 'word_order', ml: 'ഇത് എന്താണെന്ന് എനിക്ക് അറിയില്ല.', natural: "I don't know what this is." },
+            { id: 't050', level: 'B1', ctx: 'Travel', cat: 'tense', ml: 'ഞാൻ എത്തിയപ്പോൾ ട്രെയിൻ പോയിരുന്നു.', natural: "The train had already left when I arrived." },
+            { id: 't051', level: 'B1', ctx: 'Interview', cat: 'natural_expression', ml: 'ഞാൻ വേഗം കാര്യങ്ങൾ പഠിക്കുന്ന ആളാണ്.', natural: "I'm a quick learner." },
+            { id: 't052', level: 'B1', ctx: 'Everyday', cat: 'natural_expression', ml: 'അത് എന്റെ തെറ്റാണ്, ക്ഷമിക്കണം.', natural: "My mistake, I'm sorry about that." },
+            { id: 't053', level: 'B1', ctx: 'Everyday', cat: 'prepositions', ml: 'ഞാൻ നിങ്ങളുടെ മറുപടിക്ക് കാത്തിരിക്കുന്നു.', natural: "I'm looking forward to your reply." },
+            { id: 't054', level: 'B1', ctx: 'College', cat: 'tense', ml: 'ഇന്ന് രാവിലെ ഞാൻ കഠിനമായി പരിശീലിച്ചു.', natural: "I practiced hard this morning." },
+            { id: 't055', level: 'B1', ctx: 'Everyday', cat: 'natural_expression', ml: 'ഇന്ന് രാത്രി നമുക്ക് പുറത്തുനിന്ന് ഭക്ഷണം കഴിക്കാം.', natural: "Let's eat out tonight." },
+            { id: 't056', level: 'B1', ctx: 'Workplace', cat: 'agreement', ml: 'ഓരോരുത്തരും സമയത്ത് എത്തണം.', natural: "Everyone needs to arrive on time." },
+            { id: 't057', level: 'B1', ctx: 'Everyday', cat: 'natural_expression', ml: 'ഞാൻ അതിനെക്കുറിച്ച് ആലോചിച്ചുകൊണ്ടിരിക്കുകയായിരുന്നു.', natural: "I've been thinking about that." },
+            { id: 't058', level: 'B1', ctx: 'Travel', cat: 'natural_expression', ml: 'ട്രാഫിക് കാരണം ഞാൻ വൈകിപ്പോയി.', natural: "I got stuck in traffic, so I'm late." },
+            { id: 't059', level: 'B1', ctx: 'Everyday', cat: 'vocabulary', ml: 'അവൻ ഒരു തീരുമാനമെടുക്കാൻ മടിക്കുകയാണ്.', natural: "He's hesitant to make a decision." },
+            { id: 't060', level: 'B1', ctx: 'Everyday', cat: 'natural_expression', ml: 'ആ കാര്യം നമുക്ക് പിന്നീട് മാറ്റിവയ്ക്കാം.', natural: "Let's put that off until later." },
+            { id: 't061', level: 'B1', ctx: 'College', cat: 'articles', ml: 'അതൊരു വളരെ നല്ല ആശയമാണ്.', natural: "That's a really good idea." },
+            { id: 't062', level: 'B1', ctx: 'Everyday', cat: 'natural_expression', ml: 'കുറേ നാളിനു ശേഷം കാണുന്നതിൽ സന്തോഷം.', natural: "It's great to catch up after so long." },
+            { id: 't063', level: 'B1', ctx: 'Workplace', cat: 'natural_expression', ml: 'എനിക്ക് അഞ്ച് മിനിറ്റിനകം തിരിച്ചുവിളിക്കാം.', natural: "I'll call you back in five minutes." },
+            { id: 't064', level: 'B2', ctx: 'Interview', cat: 'natural_expression', ml: 'സമ്മർദ്ദമുള്ള സാഹചര്യങ്ങളിൽ ഞാൻ ശാന്തമായി പ്രവർത്തിക്കുന്നു.', natural: "I stay calm and focused under pressure." },
+            { id: 't065', level: 'B2', ctx: 'Workplace', cat: 'natural_expression', ml: 'നിങ്ങൾ പറഞ്ഞത് യുക്തിസഹമാണെന്ന് എനിക്ക് തോന്നുന്നു.', natural: "What you said really makes sense." },
+            { id: 't066', level: 'B2', ctx: 'Workplace', cat: 'natural_expression', ml: 'ആ പ്രശ്നം ഞാൻ പരിശോധിച്ചിട്ട് പറയാം.', natural: "I'll look into that and get back to you." },
+            { id: 't067', level: 'B2', ctx: 'Everyday', cat: 'tense', ml: 'നേരത്തെ അറിഞ്ഞിരുന്നെങ്കിൽ ഞാൻ വരില്ലായിരുന്നു.', natural: "If I had known earlier, I wouldn't have come." },
+            { id: 't068', level: 'B2', ctx: 'Workplace', cat: 'natural_expression', ml: 'പല കാരണങ്ങൾ കൊണ്ട് നമുക്ക് ഇത് ഇപ്പോൾ തുടങ്ങാൻ കഴിയില്ല.', natural: "For a few reasons, we can't roll this out just yet." },
+            { id: 't069', level: 'B2', ctx: 'College', cat: 'vocabulary', ml: 'ആ വിവരങ്ങൾ കൃത്യമായി താരതമ്യം ചെയ്യേണ്ടതുണ്ട്.', natural: "We need to compare those findings carefully." },
+            { id: 't070', level: 'B2', ctx: 'Everyday', cat: 'natural_expression', ml: 'യാത്ര നമ്മൾ പ്രതീക്ഷിച്ചതിലും വളരെ നന്നായി നടന്നു.', natural: "The trip turned out way better than we expected." },
+            { id: 't071', level: 'B2', ctx: 'Interview', cat: 'natural_expression', ml: 'ടീമിനൊപ്പം പ്രവർത്തിക്കാൻ എനിക്ക് വളരെ ഇഷ്ടമാണ്.', natural: "I really enjoy collaborating with a team." },
+            { id: 't072', level: 'B2', ctx: 'Everyday', cat: 'natural_expression', ml: 'ഒടുവിൽ ഞങ്ങൾ വീട്ടിലേക്ക് നടക്കേണ്ടിവന്നു.', natural: "We ended up walking home." },
+            { id: 't073', level: 'B2', ctx: 'Workplace', cat: 'natural_expression', ml: 'ഞാൻ ഇന്ന് ജോലി ഏകദേശം തീർക്കാറായി.', natural: "I'm about to wrap up work for today." },
+            { id: 't074', level: 'B2', ctx: 'Everyday', cat: 'natural_expression', ml: 'അവൻ ആ വിഷമത്തിൽ നിന്ന് പതിയെ കരകയറി.', natural: "He slowly got over that setback." },
+            { id: 't075', level: 'B2', ctx: 'Workplace', cat: 'natural_expression', ml: 'ഇതിനെക്കുറിച്ച് ഞാൻ നിങ്ങളോട് യോജിക്കുന്നില്ല, പക്ഷെ നിങ്ങളുടെ കാഴ്ചപ്പാട് മനസ്സിലാകുന്നു.', natural: "I see your point, though I look at it a bit differently." },
+            { id: 't076', level: 'B2', ctx: 'Everyday', cat: 'natural_expression', ml: 'നിങ്ങൾ എന്താണ് ഉദ്ദേശിക്കുന്നത് എന്ന് എനിക്ക് മനസ്സിലായി.', natural: "I get what you mean." },
+            { id: 't077', level: 'B2', ctx: 'College', cat: 'prepositions', ml: 'ഈ പ്രോജക്റ്റ് സമയത്ത് തീർക്കുന്നത് ഞങ്ങളെ ആശ്രയിച്ചിരിക്കുന്നു.', natural: "Finishing this project on time depends on us." },
+            { id: 't078', level: 'B2', ctx: 'Interview', cat: 'tense', ml: 'കഴിഞ്ഞ വർഷം ഞാൻ പല പുതിയ കഴിവുകളും വികസിപ്പിച്ചു.', natural: "I've picked up several new skills over the past year." },
+            { id: 't079', level: 'B2', ctx: 'Everyday', cat: 'vocabulary', ml: 'വേഗം ഒരു പരിഹാരം കണ്ടെത്താൻ ഞാൻ ശ്രമിക്കുകയാണ്.', natural: "I'm trying to figure out a quick solution." },
+            { id: 't080', level: 'B2', ctx: 'Workplace', cat: 'natural_expression', ml: 'ആ വിഷയം അവിടെ പറയണ്ട എന്ന് ഞാൻ കരുതി.', natural: "I didn't want to bring that up during the meeting." },
+            { id: 't081', level: 'B2', ctx: 'Travel', cat: 'natural_expression', ml: 'ഇന്നലെ മാളിൽ വച്ച് ഞാൻ പഴയൊരു സുഹൃത്തിനെ യാദൃച്ഛികമായി കണ്ടു.', natural: "I ran into an old friend at the mall yesterday." },
+            { id: 't082', level: 'B2', ctx: 'Everyday', cat: 'natural_expression', ml: 'എല്ലായ്പ്പോഴും നാം പോസിറ്റീവ് ആയി ചിന്തിക്കണം.', natural: "We should try to look on the bright side." },
+            { id: 't083', level: 'B2', ctx: 'Everyday', cat: 'natural_expression', ml: 'അമിതമായി ജോലി ചെയ്താൽ വേഗം ക്ഷീണിതരാകും.', natural: "If you overwork, you'll burn out pretty quickly." },
+            { id: 't084', level: 'B2', ctx: 'College', cat: 'vocabulary', ml: 'ഇതിനെക്കുറിച്ച് കുറച്ചുകൂടി വ്യക്തത വരുത്താമോ?', natural: "Could you clarify that point a bit more?" },
+            { id: 't085', level: 'C1', ctx: 'Academic', cat: 'vocabulary', ml: 'ഈ ഗവേഷണ ഫലം നമ്മുടെ മുൻ ധാരണകളെ മാറ്റിമറിക്കുന്നു.', natural: "These findings challenge our previous assumptions." },
+            { id: 't086', level: 'C1', ctx: 'Academic', cat: 'natural_expression', ml: 'ഈ പഠനത്തിന്റെ പ്രധാന ലക്ഷ്യം ഞാൻ ലളിതമായി വിശദീകരിക്കാം.', natural: "Let me briefly outline the main objective of this study." },
+            { id: 't087', level: 'C1', ctx: 'Academic', cat: 'prepositions', ml: 'ഈ മാറ്റം നമ്മുടെ പരിസ്ഥിതിയെ ആഴത്തിൽ ബാധിക്കുന്നു.', natural: "This shift has a profound impact on our environment." },
+            { id: 't088', level: 'C1', ctx: 'Workplace', cat: 'natural_expression', ml: 'അനാവശ്യമായ താമസം ഒഴിവാക്കാൻ നമുക്ക് ഇപ്പോൾ തന്നെ തുടങ്ങണം.', natural: "We need to hit the ground running to avoid unnecessary delays." },
+            { id: 't089', level: 'C1', ctx: 'Academic', cat: 'natural_expression', ml: 'ആ ചോദ്യത്തിന് വളരെ നന്ദി; എന്റെ കാഴ്ചപ്പാട് പങ്കുവയ്ക്കാം.', natural: "That's a great question—let me share my perspective on that." },
+            { id: 't090', level: 'C1', ctx: 'Interview', cat: 'vocabulary', ml: 'പ്രതിസന്ധിഘട്ടങ്ങളെ വളരാനുള്ള അവസരമായാണ് ഞാൻ കാണുന്നത്.', natural: "I view setbacks as opportunities for growth." },
+            { id: 't091', level: 'C1', ctx: 'Academic', cat: 'vocabulary', ml: 'ഡാറ്റ സൂചിപ്പിക്കുന്നത് പ്രകാരം വ്യക്തമായ ഒരു പുരോഗതിയുണ്ട്.', natural: "The data points to a clear upward trend." },
+            { id: 't092', level: 'C1', ctx: 'Workplace', cat: 'natural_expression', ml: 'ദീർഘകാലത്തേക്ക് ഇത് ഏറ്റവും ഫലപ്രദമായ തീരുമാനമായിരിക്കും.', natural: "In the long run, this will be the most sustainable decision." },
+            { id: 't093', level: 'C1', ctx: 'Everyday', cat: 'natural_expression', ml: 'ഞാൻ അത് ആദ്യം കരുതിയത്ര എളുപ്പമായിരുന്നില്ല.', natural: "It turned out to be much trickier than I initially thought." },
+            { id: 't094', level: 'C1', ctx: 'Academic', cat: 'vocabulary', ml: 'ഈ രണ്ടു സിദ്ധാന്തങ്ങളും തമ്മിൽ ചെറിയ വ്യത്യാസമുണ്ട്.', natural: "There's a subtle distinction between these two theories." },
+            { id: 't095', level: 'C1', ctx: 'Workplace', cat: 'natural_expression', ml: 'ഞാൻ പറഞ്ഞുവരുന്നത് ഇതാണ്: നമുക്ക് വേഗതയേക്കാൾ ഗുണമേന്മയാണ് പ്രധാനം.', natural: "What I'm getting at is that quality matters more than speed." },
+            { id: 't096', level: 'C1', ctx: 'Academic', cat: 'natural_expression', ml: 'കൂടുതൽ പരീക്ഷണങ്ങൾ നടത്താതെ നമുക്ക് അന്തിമ നിഗമനത്തിലെത്താൻ കഴിയില്ല.', natural: "We can't draw a definitive conclusion without further testing." },
+            { id: 't097', level: 'C1', ctx: 'Everyday', cat: 'natural_expression', ml: 'അവരുടെ ആശയം കേൾക്കാൻ നല്ലതാണ്, പക്ഷെ പ്രായോഗികമാക്കാൻ ബുദ്ധിമുട്ടാണ്.', natural: "Their proposal sounds great on paper, but it's hard to put into practice." },
+            { id: 't098', level: 'C1', ctx: 'Interview', cat: 'vocabulary', ml: 'വ്യത്യസ്ത സാഹചര്യങ്ങളുമായി എളുപ്പത്തിൽ പൊരുത്തപ്പെടാൻ എനിക്ക് കഴിയും.', natural: "I adapt quickly to changing circumstances." },
+            { id: 't099', level: 'C1', ctx: 'Academic', cat: 'natural_expression', ml: 'ഇനി നമുക്ക് ഈ ഫലങ്ങളുടെ പ്രായോഗിക വശങ്ങൾ പരിശോധിക്കാം.', natural: "Now let's take a closer look at the practical implications of these results." },
+            { id: 't100', level: 'C1', ctx: 'Workplace', cat: 'natural_expression', ml: 'എല്ലാവരുടെയും അഭിപ്രായം കേട്ടിട്ട് തീരുമാനമെടുക്കാം.', natural: "Let's hear everyone out before we make the final call." },
+            { id: 't101', level: 'C1', ctx: 'Everyday', cat: 'natural_expression', ml: 'ആ ചെറിയ മാറ്റം വലിയൊരു വ്യത്യാസമുണ്ടാക്കി.', natural: "That small tweak made a world of difference." },
+            { id: 't102', level: 'C1', ctx: 'Academic', cat: 'vocabulary', ml: 'ഈ രീതിക്ക് ചില പരിമിതികൾ ഉണ്ടെന്ന് ഞാൻ അംഗീകരിക്കുന്നു.', natural: "I acknowledge that this methodology has certain limitations." },
+            { id: 't103', level: 'C1', ctx: 'Workplace', cat: 'natural_expression', ml: 'അവസാനം എല്ലാം ശരിയാകുമെന്ന് എനിക്ക് ഉറപ്പുണ്ട്.', natural: "I'm confident everything will fall into place in the end." },
+            { id: 't104', level: 'C1', ctx: 'Everyday', cat: 'natural_expression', ml: 'അത് എന്റെ കൈയിലുള്ള കാര്യമല്ല.', natural: "That's completely out of my hands." },
+            { id: 't105', level: 'C1', ctx: 'Academic', cat: 'natural_expression', ml: 'ചുരുക്കിപ്പറഞ്ഞാൽ, ഈ പഠനം പുതിയ ഗവേഷണങ്ങൾക്ക് വഴിതുറക്കുന്നു.', natural: "To sum up, this study paves the way for future research." }
+        ];
+
+        const PHRASAL_VERBS = [
+            { verb: 'bring up', level: 'B1', meaning: 'To mention or introduce a topic in conversation.', example: "I didn't want to bring up work during dinner.", ml: 'ഒരു വിഷയം സംസാരത്തിൽ കൊണ്ടുവരിക.' },
+            { verb: 'figure out', level: 'B1', meaning: 'To understand or solve something.', example: "Give me a minute, I'll figure it out.", ml: 'മനസ്സിലാക്കുക / പരിഹാരം കണ്ടെത്തുക.' },
+            { verb: 'catch up', level: 'B1', meaning: 'To talk to someone you haven’t seen in a while.', example: "Let's grab coffee and catch up this weekend.", ml: 'കുറേ നാളിനു ശേഷം വിശേഷങ്ങൾ പങ്കുവയ്ക്കുക.' },
+            { verb: 'put off', level: 'B1', meaning: 'To delay or postpone doing something.', example: "Stop putting off that phone call.", ml: 'ഒരു കാര്യം മാറ്റിവയ്ക്കുക.' },
+            { verb: 'look into', level: 'B2', meaning: 'To investigate or check details.', example: "I'll look into the issue and get back to you.", ml: 'വിശദമായി അന്വേഷിക്കുക.' },
+            { verb: 'run into', level: 'B2', meaning: 'To meet someone unexpectedly.', example: "Guess who I ran into at the mall today!", ml: 'അപ്രതീക്ഷിതമായി കാണുക.' },
+            { verb: 'turn out', level: 'B2', meaning: 'To happen in a particular way.', example: "The trip turned out way better than expected.", ml: 'അവസാനം അങ്ങനെയായിത്തീരുക.' },
+            { verb: 'get over', level: 'B2', meaning: 'To recover from a setback or illness.', example: "It took him a while to get over that setback.", ml: 'ഒരു വിഷമത്തിൽ നിന്ന് കരകയറുക.' },
+            { verb: 'end up', level: 'B2', meaning: 'To finally be in an unplanned situation.', example: "We missed the bus and ended up walking home.", ml: 'അവസാനം അങ്ങനെയാകുക.' },
+            { verb: 'work out', level: 'C1', meaning: 'To find a successful solution.', example: "Don't worry, everything will work out.", ml: 'ശരിയാകുക / പരിഹാരമാകുക.' },
+            { verb: 'That makes sense', level: 'B2', meaning: 'I understand and agree it is reasonable.', example: "That makes sense. Let's leave early.", ml: 'അത് യുക്തിസഹമാണ് / പറഞ്ഞത് ശരിയാണ്.' },
+            { verb: 'Let me think', level: 'B1', meaning: 'A natural pause phrase to buy thinking time.', example: "Let me think for a moment about that.", ml: 'ഞാനൊന്ന് ആലോചിക്കട്ടെ.' }
+        ];
+
+        // --- Persistence Helpers ---
+        function inferCategory(orig, better) {
+            const o = String(orig || '').toLowerCase();
+            const b = String(better || '').toLowerCase();
+            if (/\b(yesterday|last week|ago)\b/.test(o) || (/\b(go|eat|see|come|am going)\b/.test(o) && /\b(went|ate|saw|came)\b/.test(b))) return 'tense';
+            if (/\b(a|an|the)\b/.test(b) && !/\b(a|an|the)\b/.test(o)) return 'articles';
+            if (/\b(in|on|at|to|for|from|about|with)\b/.test(o) !== /\b(in|on|at|to|for|from|about|with)\b/.test(b)) return 'prepositions';
+            if (/\b(he|she|it|everyone)\s+(go|do|have|don't)\b/.test(o)) return 'agreement';
+            return 'natural_expression';
+        }
+        function migrateMistakeBank(rawList) {
+            const today = getTodayStr();
+            if (!Array.isArray(rawList)) return [];
+            return rawList.filter(x => x && x.original).map((item, idx) => ({
+                id: item.id || `m_${Date.now()}_${idx}`,
+                original: String(item.original),
+                better: String(item.better || item.original),
+                category: MISTAKE_CATEGORIES[item.category] ? item.category : inferCategory(item.original, item.better),
+                explanationMl: String(item.explanationMl || ''),
+                freq: Math.max(1, parseInt(item.freq || '1', 10) || 1),
+                lastOccurred: item.lastOccurred || today,
+                stage: typeof item.stage === 'number' ? item.stage : (item.reviewed ? 1 : 0),
+                nextReview: item.nextReview || today,
+                status: item.status || ((item.stage || 0) >= 3 ? 'retained' : ((item.stage || 0) >= 1 ? 'learning' : 'due')),
+                revisionHistory: Array.isArray(item.revisionHistory) ? item.revisionHistory : undefined,
+                everRetained: item.everRetained === true,
+                lastCreditedDate: item.lastCreditedDate || null,
+                revealedAt: item.revealedAt || null
+            }));
+        }
+        function migratePvProgress() {
+            const saved = safeJsonParse(safeGet('youcan_pv_progress', ''), null);
+            if (saved && typeof saved === 'object') return saved;
+            const legacy = safeJsonParse(safeGet('youcan_mastered_pvs', '[]'), []);
+            const map = {};
+            const today = getTodayStr();
+            if (Array.isArray(legacy)) {
+                legacy.forEach(verb => {
+                    map[verb] = { attempts: 1, successCount: 1, stage: 1, nextReview: addDaysStr(today, 3), status: 'learning' };
+                });
+            }
+            return map;
+        }
+        function computeDailyStreak() {
+            const today = getTodayStr();
+            const last = safeGet('youcan_last_active_date', '');
+            const s = parseInt(safeGet('youcan_streak', '0'), 10) || 0;
+            if (!last || last === today) return s;
+            return dayDiff(last, today) === 1 ? s : 0;
+        }
+        function getTodayWorkoutDone() {
+            return safeGet('youcan_workout_date', '') === getTodayStr()
+                ? new Set(safeJsonParse(safeGet('youcan_workout_done', '[]'), []))
+                : new Set();
+        }
+        function defaultWorkoutMetrics() {
+            return {
+                warmup: { seconds: 0, turns: 0, aiTurns: 0, offlineTurns: 0 },
+                think: { attempts: 0, evaluatedIds: [], correctIds: [], incorrectIds: [] },
+                speech: { seconds: 0, turns: 0, aiTurns: 0, offlineTurns: 0 }
+            };
+        }
+        function loadWorkoutMetrics() {
+            if (safeGet('youcan_workout_date', '') !== getTodayStr()) return defaultWorkoutMetrics();
+            const saved = safeJsonParse(safeGet('youcan_workout_metrics', ''), null);
+            const base = defaultWorkoutMetrics();
+            if (!saved || typeof saved !== 'object') return base;
+            if (saved.warmup) base.warmup = { ...base.warmup, ...saved.warmup };
+            if (saved.think) {
+                base.think = {
+                    attempts: saved.think.attempts || 0,
+                    evaluatedIds: Array.isArray(saved.think.evaluatedIds) ? saved.think.evaluatedIds : [],
+                    correctIds: Array.isArray(saved.think.correctIds) ? saved.think.correctIds : [],
+                    incorrectIds: Array.isArray(saved.think.incorrectIds) ? saved.think.incorrectIds : []
+                };
+            }
+            if (saved.speech) base.speech = { ...base.speech, ...saved.speech };
+            return base;
+        }
+        function saveWorkoutMetrics() {
+            safeSet('youcan_workout_date', getTodayStr());
+            safeSet('youcan_workout_metrics', JSON.stringify(state.workoutMetrics));
+        }
+        function loadDailyLog() {
+            const log = safeJsonParse(safeGet('youcan_daily_log', '{}'), {});
+            return (log && typeof log === 'object') ? log : {};
+        }
+        function recordDailyLog(delta) {
+            const today = getTodayStr();
+            if (!state.dailyLog[today]) state.dailyLog[today] = { seconds: 0, evaluated: 0, revised: 0, retained: 0 };
+            const entry = state.dailyLog[today];
+            if (delta.seconds) entry.seconds += delta.seconds;
+            if (delta.evaluated) entry.evaluated += delta.evaluated;
+            if (delta.revisedId) {
+                entry.revisedIds = entry.revisedIds || [];
+                if (!entry.revisedIds.includes(delta.revisedId)) entry.revisedIds.push(delta.revisedId);
+                entry.revised = entry.revisedIds.length;
+            } else if (delta.revised) entry.revised += delta.revised;
+            if (delta.retained) entry.retained += delta.retained;
+            Object.keys(state.dailyLog).forEach(k => { if (dayDiff(k, today) > 30) delete state.dailyLog[k]; });
+            safeSet('youcan_daily_log', JSON.stringify(state.dailyLog));
+        }
+        function loadMemory() {
+            const m = safeJsonParse(safeGet('youcan_memory', '{}'), {});
+            return {
+                lastTopic: m.lastTopic || '',
+                errorPatterns: (m.errorPatterns && typeof m.errorPatterns === 'object') ? m.errorPatterns : {},
+                lastGoal: m.lastGoal || ''
+            };
+        }
+
+        // --- App State ---
+        const state = {
+            tab: 'speak',
+            level: safeGet('youcan_level', 'B2'),
+            speedIndex: 1,
+            autoListen: safeGet('youcan_autolisten', 'true') !== 'false',
+            feedbackMode: safeGet('youcan_feedback_mode', 'instant'),
+            scenario: { id: 'everyday', title: 'Everyday Chat', prompt: 'Have a warm, natural everyday conversation.' },
+            history: [],
+            aiMlHint: 'ഇന്ന് നിങ്ങളുടെ ദിവസം എങ്ങനെ പോകുന്നു എന്ന് സാധാരണ പോലെ ഇംഗ്ലീഷിൽ പറയൂ.',
+            pvIndex: 0,
+            tieIndex: 0,
+            tieFilter: 'smart',
+            tieRecentIds: [],
+            tieHintStep: 0,
+            workoutDone: getTodayWorkoutDone(),
+            workoutMetrics: loadWorkoutMetrics(),
+            pvProgress: migratePvProgress(),
+            mistakeBank: migrateMistakeBank(safeJsonParse(safeGet('youcan_mistake_bank', '[]'), [])),
+            revFilter: 'due',
+            activeRevisionId: null,
+            dailyLog: loadDailyLog(),
+            streak: computeDailyStreak(),
+            secondsSpoken: safeGet('youcan_last_active_date', '') === getTodayStr() ? (parseInt(safeGet('youcan_seconds', '0'), 10) || 0) : 0,
+            orbState: 'idle',
+            micTarget: 'speak',
+            memory: loadMemory(),
+            sessionTurns: 0,
+            sessionSeconds: 0,
+            sessionFillers: 0,
+            sessionExpressions: [],
+            sessionMistakes: [],
+            timerPreset: 60,
+            timerRemaining: 60,
+            timerInterval: null,
+            activeTurnReqId: 0,
+            activeWorkoutType: null,
+            workoutPaused: false,
+            tieReqId: 0,
+            revReqId: 0,
+            pvReqId: 0,
+            isProcessingTurn: false,
+            isEvaluatingTie: false,
+            isEvaluatingRev: false,
+            isEvaluatingPv: false
+        };
+
+        // --- Mistake Intelligence Helpers ---
+        function getTopMistakeCategory() {
+            const today = getTodayStr(), counts = {};
+            state.mistakeBank.forEach(m => {
+                if (!MISTAKE_CATEGORIES[m.category]) return;
+                const age = Math.max(0, dayDiff(m.lastOccurred || today, today));
+                const weight = age <= 14 ? 3 : age <= 30 ? 1.5 : 0.3;
+                counts[m.category] = (counts[m.category] || 0) + weight * (m.freq || 1) / (1 + (m.stage || 0));
+            });
+            return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+        }
+        function getDailyObjective() {
+            const top = getTopMistakeCategory();
+            return top ? CATEGORY_OBJECTIVES[top] : 'Speak naturally in complete sentences and try using 1 new expression.';
+        }
+        function getMistakeBucket(item) {
+            if ((item.nextReview || getTodayStr()) <= getTodayStr()) return 'due';
+            return item.stage >= 5 ? 'retained' : 'learning';
+        }
+        function getRetainedPvCount() {
+            return Object.values(state.pvProgress).filter(p => p && p.status === 'retained').length;
+        }
+
+        // --- Response Schema Validators ---
+        function validateCoachResponse(raw) {
+            const o = (raw && typeof raw === 'object') ? raw : {};
+            if (!o.reply || typeof o.reply !== 'string' || !['Correct', 'More Natural', 'Needs Correction'].includes(o.status)) {
+                throw new Error('Invalid coach response');
+            }
+            const validStatus = ['Correct', 'More Natural', 'Needs Correction'];
+            const status = validStatus.includes(o.status) ? o.status : 'More Natural';
+            const scores = (o.scores && typeof o.scores === 'object') ? {
+                fluency: Math.min(10, Math.max(1, parseInt(o.scores.fluency, 10) || 7)),
+                grammar: Math.min(10, Math.max(1, parseInt(o.scores.grammar, 10) || 7)),
+                vocab: Math.min(10, Math.max(1, parseInt(o.scores.vocab, 10) || 7))
+            } : null;
+            const cat = MISTAKE_CATEGORIES[o.mistakeCategory] ? o.mistakeCategory : '';
+            return {
+                reply: o.reply.trim(),
+                replyMalayalam: typeof o.replyMalayalam === 'string' ? o.replyMalayalam.trim() : '',
+                status,
+                rephrase: typeof o.rephrase === 'string' ? o.rephrase.trim() : '',
+                mistakeCategory: cat,
+                contrastAvoid: typeof o.contrastAvoid === 'string' ? o.contrastAvoid.trim() : '',
+                contrastSay: typeof o.contrastSay === 'string' ? o.contrastSay.trim() : '',
+                phrasalVerb: typeof o.phrasalVerb === 'string' ? o.phrasalVerb.trim() : '',
+                mlExplanation: typeof o.mlExplanation === 'string' ? o.mlExplanation.trim() : '',
+                scores
+            };
+        }
+        function validateEvalResponse(raw, fallbackNatural = '') {
+            const o = (raw && typeof raw === 'object') ? raw : {};
+            if (typeof o.good !== 'boolean' || typeof o.feedback !== 'string' || !o.feedback.trim()) {
+                throw new Error('Invalid AI evaluation schema');
+            }
+            return {
+                good: o.good,
+                feedback: o.feedback.trim(),
+                natural: typeof o.natural === 'string' && o.natural.trim() ? o.natural.trim() : fallbackNatural
+            };
+        }
+
+        // --- UI Helpers ---
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => el.classList.add('opacity-0'), 2800);
+        }
+        function updateWorkoutBarUI() {
+            const bar = document.getElementById('active-workout-bar');
+            const label = document.getElementById('active-workout-label');
+            const pauseBtn = document.getElementById('workout-pause-btn');
+            if (!bar || !label || !pauseBtn) return;
+            if (!state.activeWorkoutType || state.activeWorkoutType === 'think') {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+            const pausedTag = state.workoutPaused ? ' (Paused)' : '';
+            if (state.activeWorkoutType === 'warmup') {
+                label.textContent = `Warm-up: ${state.workoutMetrics.warmup.seconds}s / 120s${pausedTag}`;
+            } else if (state.activeWorkoutType === 'speech') {
+                label.textContent = `Speech: ${state.workoutMetrics.speech.seconds}s / 60s${pausedTag}`;
+            }
+            pauseBtn.textContent = state.workoutPaused ? 'Resume' : 'Pause';
+        }
+        function updateLevelUI() {
+            document.getElementById('header-level').textContent = state.level;
+            document.getElementById('stat-level-label').textContent = LEVEL_NAMES[state.level] || state.level;
+            document.querySelectorAll('.prog-level-btn').forEach(btn => {
+                const active = btn.dataset.setLevel === state.level;
+                btn.className = active
+                    ? 'prog-level-btn py-2 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition'
+                    : 'prog-level-btn py-2 rounded-xl text-xs font-bold border bg-slate-50 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-obsidian-700 transition';
+            });
+        }
+        function updateModeUI() {
+            document.getElementById('mode-toggle-btn').textContent = state.feedbackMode === 'instant' ? 'Coach' : 'Natural';
+            document.getElementById('auto-listen-btn').textContent = state.autoListen ? 'Auto' : 'Manual';
+        }
+        function setOrbState(newState) {
+            state.orbState = newState;
+            const wrapper = document.getElementById('orb-wrapper');
+            const r1 = document.getElementById('orb-ring-1');
+            const r2 = document.getElementById('orb-ring-2');
+            const status = document.getElementById('orb-status-text');
+            const icon = document.getElementById('orb-icon');
+            wrapper.classList.remove('orb-listening', 'orb-thinking', 'orb-speaking');
+            r1.classList.add('hidden'); r2.classList.add('hidden');
+            if (newState === 'listening') {
+                wrapper.classList.add('orb-listening');
+                r1.classList.remove('hidden'); r2.classList.remove('hidden');
+                status.textContent = 'Listening... Tap Stop when done';
+                icon.setAttribute('data-lucide', 'square');
+            } else if (newState === 'thinking') {
+                wrapper.classList.add('orb-thinking');
+                status.textContent = 'Analyzing your speech...';
+                icon.setAttribute('data-lucide', 'loader');
+            } else if (newState === 'speaking') {
+                wrapper.classList.add('orb-speaking');
+                r1.classList.remove('hidden');
+                status.textContent = 'Speaking... Tap orb to interrupt';
+                icon.setAttribute('data-lucide', 'volume-2');
+            } else {
+                status.textContent = 'Tap orb to speak';
+                icon.setAttribute('data-lucide', 'mic');
+            }
+            safeCreateIcons();
+        }
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+        function startSpeechTimer() {
+            if (state.scenario.id !== 'public_speaking') return;
+            stopSpeechTimer();
+            state.timerRemaining = state.timerPreset;
+            document.getElementById('timer-display').textContent = formatTime(state.timerRemaining);
+            state.timerInterval = setInterval(() => {
+                state.timerRemaining--;
+                document.getElementById('timer-display').textContent = formatTime(Math.max(0, state.timerRemaining));
+                if (state.timerRemaining <= 0) {
+                    stopSpeechTimer();
+                    if (recognition && isRecognizing) { try { recognition.stop(); } catch {} }
+                    showToast('Time up! Analyzing your speech...');
+                }
+            }, 1000);
+        }
+        function stopSpeechTimer() {
+            if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+        }
+
+        // --- Audio & Natural Gemini TTS ---
+        let currentAudio = null, currentAudioUrl = null, speechRequestId = 0;
+
+        function cancelSpeech() {
+            speechRequestId++;
+            if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+            if (currentAudioUrl) { URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = null; }
+            if ('speechSynthesis' in window && window.speechSynthesis) { window.speechSynthesis.cancel(); }
+        }
+        function base64ToArrayBuffer(b64) {
+            const bin = atob(b64), bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return bytes.buffer;
+        }
+        function pcmToWav(pcm16, sampleRate) {
+            const buf = new ArrayBuffer(44 + pcm16.length * 2), v = new DataView(buf);
+            const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+            ws(0, 'RIFF'); v.setUint32(4, 36 + pcm16.length * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+            v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+            v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
+            v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, pcm16.length * 2, true);
+            for (let i = 0, o = 44; i < pcm16.length; i++, o += 2) v.setInt16(o, pcm16[i], true);
+            return new Blob([v], { type: 'audio/wav' });
+        }
+        function speakBrowserFallback(text, onDone) {
+            if (!('speechSynthesis' in window) || !window.speechSynthesis) { if (onDone) onDone(); return; }
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-IN'; u.rate = SPEEDS[state.speedIndex];
+            const vs = window.speechSynthesis.getVoices();
+            const best = vs.find(v => v.lang.startsWith('en') && /google|natural|enhanced|samantha/i.test(v.name)) || vs.find(v => v.lang.startsWith('en'));
+            if (best) u.voice = best;
+            u.onstart = () => { if (state.tab === 'speak') setOrbState('speaking'); };
+            u.onend = () => { if (state.orbState === 'speaking') setOrbState('idle'); if (onDone) onDone(); };
+            u.onerror = () => { if (state.orbState === 'speaking') setOrbState('idle'); if (onDone) onDone(); };
+            window.speechSynthesis.speak(u);
+        }
+        async function speak(text, onDone) {
+            cancelSpeech();
+            const myReqId = speechRequestId;
+            const key = getApiKey();
+            if (key) {
+                if (state.tab === 'speak') setOrbState('speaking');
+                const payload = {
+                    contents: [{ parts: [{ text: `Say warmly and naturally: ${text}` }] }],
+                    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } } }
+                };
+                for (const model of TTS_MODELS) {
+                    if (myReqId !== speechRequestId) return;
+                    try {
+                        const res = await fetch(getGeminiUrl(model), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, model }) });
+                        if (!res.ok) continue;
+                        const data = await res.json();
+                        if (myReqId !== speechRequestId) return;
+                        const part = data?.candidates?.[0]?.content?.parts?.[0];
+                        const audioData = part?.inlineData?.data, mimeType = part?.inlineData?.mimeType;
+                        if (audioData && mimeType && mimeType.startsWith('audio/')) {
+                            const rate = parseInt((mimeType.match(/rate=(\d+)/) || [])[1] || '24000', 10);
+                            const blob = pcmToWav(new Int16Array(base64ToArrayBuffer(audioData)), rate);
+                            currentAudioUrl = URL.createObjectURL(blob);
+                            currentAudio = new Audio(currentAudioUrl);
+                            currentAudio.playbackRate = SPEEDS[state.speedIndex];
+                            currentAudio.onended = () => {
+                                if (currentAudioUrl) { URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = null; }
+                                currentAudio = null;
+                                if (state.orbState === 'speaking') setOrbState('idle');
+                                if (myReqId === speechRequestId && onDone) onDone();
+                            };
+                            currentAudio.onerror = () => speakBrowserFallback(text, onDone);
+                            await currentAudio.play();
+                            return;
+                        }
+                    } catch {}
+                }
+            }
+            if (myReqId === speechRequestId) speakBrowserFallback(text, onDone);
+        }
+
+        // --- Multi-Model Gemini Text Call with Timeout ---
+        async function callGemini(systemPrompt, contents) {
+            let lastErr = null;
+            for (const model of TEXT_MODELS) {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const tid = controller ? setTimeout(() => controller.abort(), 18000) : null;
+                try {
+                    const res = await fetch(getGeminiUrl(model), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        signal: controller ? controller.signal : undefined,
+                        body: JSON.stringify({
+                            systemInstruction: { parts: [{ text: systemPrompt }] },
+                            contents,
+                            generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+                        })
+                    });
+                    if (tid) clearTimeout(tid);
+                    if (!res.ok) { lastErr = new Error(`${model}: ${res.status}`); continue; }
+                    const data = await res.json();
+                    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!raw) { lastErr = new Error('Empty AI response'); continue; }
+                    return JSON.parse(raw);
+                } catch (e) {
+                    if (tid) clearTimeout(tid);
+                    lastErr = e;
+                }
+            }
+            throw lastErr || new Error('No Gemini models available');
+        }
+
+        // --- Speech Recognition ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null, isRecognizing = false, finalTranscript = '', listenStartTime = 0, hadRecError = false, wasCancelledIntentionally = false;
+
+        function cancelActiveRecognition() {
+            if (recognition && isRecognizing) {
+                wasCancelledIntentionally = true;
+                try { recognition.abort(); } catch {}
+                isRecognizing = false;
+            }
+        }
+        function showMicBlockedHelp() {
+            const isLocal = location.protocol === 'file:' || location.protocol === 'content:';
+            document.getElementById('orb-status-text').textContent = isLocal ? 'Open via https:// link for mic access.' : 'Mic blocked. Allow permission in Chrome.';
+            showToast(isLocal ? 'Use https:// link (GitHub Pages/Tiiny) for mic.' : 'Allow mic or use Preview Test.');
+        }
+        function startRecognitionSafely() {
+            if (!recognition) { showMicBlockedHelp(); return; }
+            if (isRecognizing) { try { recognition.stop(); } catch {} return; }
+            try { recognition.start(); } catch { showMicBlockedHelp(); }
+        }
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-IN';
+            recognition.interimResults = true;
+            recognition.continuous = true;
+
+            recognition.onstart = () => {
+                isRecognizing = true;
+                hadRecError = false;
+                wasCancelledIntentionally = false;
+                finalTranscript = '';
+                listenStartTime = Date.now();
+                if (state.micTarget === 'speak') { setOrbState('listening'); startSpeechTimer(); }
+                else if (state.micTarget === 'think') document.getElementById('tie-speak-label').textContent = 'Listening... Stop';
+                else if (state.micTarget === 'revision') {
+                    const b = document.getElementById('rev-status-banner');
+                    if (b) { b.textContent = 'Listening... Speak the corrected sentence aloud, then tap orb or wait.'; b.classList.remove('hidden'); }
+                    renderMistakeBank();
+                } else document.getElementById('pv-say-label').textContent = 'Listening... Stop';
+            };
+            recognition.onresult = (e) => {
+                let interim = '', finalAll = '';
+                for (let i = 0; i < e.results.length; i++) {
+                    const t = e.results[i][0].transcript;
+                    if (e.results[i].isFinal) finalAll += t + ' '; else interim += t;
+                }
+                finalTranscript = finalAll.trim();
+                const live = (finalTranscript + ' ' + interim).trim();
+                if (state.micTarget === 'speak' && live) {
+                    document.getElementById('user-transcript-wrap').classList.remove('hidden');
+                    document.getElementById('user-transcript').textContent = live;
+                }
+            };
+            recognition.onerror = (e) => {
+                isRecognizing = false;
+                stopSpeechTimer();
+                if (wasCancelledIntentionally || e.error === 'aborted') return;
+                if (e.error !== 'no-speech') hadRecError = true;
+                if (state.micTarget === 'speak') setOrbState('idle');
+                else if (state.micTarget === 'think') document.getElementById('tie-speak-label').textContent = 'Speak Answer';
+                else if (state.micTarget === 'revision') { state.activeRevisionId = null; renderMistakeBank(); }
+                else document.getElementById('pv-say-label').textContent = 'Say It Aloud';
+                if (e.error === 'not-allowed' || e.error === 'service-not-allowed') showMicBlockedHelp();
+                else if (e.error === 'network') showToast('Network error in speech recognition.');
+                else if (e.error === 'audio-capture') showToast('No microphone found.');
+            };
+            recognition.onend = () => {
+                isRecognizing = false;
+                stopSpeechTimer();
+                if (wasCancelledIntentionally) { wasCancelledIntentionally = false; return; }
+                const durationSec = Math.max(2, Math.round((Date.now() - listenStartTime) / 1000));
+                const spoken = finalTranscript.trim();
+                if (hadRecError && !spoken) return;
+                if (state.micTarget === 'speak') {
+                    if (spoken) { addSpeakingSeconds(durationSec); processSpokenTurn(spoken, durationSec); }
+                    else setOrbState('idle');
+                } else if (state.micTarget === 'think') {
+                    document.getElementById('tie-speak-label').textContent = 'Speak Answer';
+                    if (spoken) { addSpeakingSeconds(durationSec); evaluateThinkInEnglish(spoken); }
+                } else if (state.micTarget === 'revision') {
+                    const rid = state.activeRevisionId;
+                    if (spoken && rid) { addSpeakingSeconds(durationSec); evaluateRevisionSpeech(rid, spoken); }
+                    else { state.activeRevisionId = null; renderMistakeBank(); }
+                } else {
+                    document.getElementById('pv-say-label').textContent = 'Say It Aloud';
+                    if (spoken) { addSpeakingSeconds(durationSec); verifyPhrasalVerbSpeech(spoken); }
+                }
+            };
+        }
+
+        // --- Progress Helpers ---
+        function addSpeakingSeconds(sec) {
+            const today = getTodayStr();
+            const last = safeGet('youcan_last_active_date', '');
+            if (last !== today) {
+                state.streak = last && dayDiff(last, today) === 1 ? state.streak + 1 : 1;
+                state.secondsSpoken = 0;
+                safeSet('youcan_streak', String(state.streak));
+                safeSet('youcan_last_active_date', today);
+            }
+            state.secondsSpoken += sec;
+            state.sessionSeconds += sec;
+            recordDailyLog({ seconds: sec });
+
+            if (!state.workoutPaused) {
+                if (state.activeWorkoutType === 'warmup') {
+                    state.workoutMetrics.warmup.seconds += sec;
+                    saveWorkoutMetrics();
+                } else if (state.activeWorkoutType === 'speech') {
+                    state.workoutMetrics.speech.seconds += sec;
+                    saveWorkoutMetrics();
+                }
+            }
+            safeSet('youcan_seconds', String(state.secondsSpoken));
+            updateProgressUI();
+            updateWorkoutBarUI();
+        }
+
+        function saveMistakeEntry(original, better, category, explanationMl = '') {
+            const today = getTodayStr();
+            const cat = MISTAKE_CATEGORIES[category] ? category : inferCategory(original, better);
+            const norm = String(original).trim().toLowerCase();
+            const existing = state.mistakeBank.find(m => m.original.trim().toLowerCase() === norm);
+
+            state.memory.errorPatterns[cat] = (state.memory.errorPatterns[cat] || 0) + 1;
+            safeSet('youcan_memory', JSON.stringify(state.memory));
+
+            let entry;
+            if (existing) {
+                existing.freq = (existing.freq || 1) + 1;
+                existing.lastOccurred = today;
+                existing.better = better || existing.better;
+                existing.category = cat;
+                if (explanationMl) existing.explanationMl = explanationMl;
+                existing.nextReview = today;
+                existing.status = 'due';
+                existing.stage = Math.max(0, (existing.stage || 0) - 1);
+                entry = existing;
+            } else {
+                entry = {
+                    id: `m_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+                    original: String(original).trim(),
+                    better: String(better || original).trim(),
+                    category: cat,
+                    explanationMl: String(explanationMl || ''),
+                    freq: 1,
+                    lastOccurred: today,
+                    stage: 0,
+                    nextReview: today,
+                    status: 'due'
+                };
+                state.mistakeBank.unshift(entry);
+            }
+            state.sessionMistakes.unshift({ original: entry.original, better: entry.better, category: cat });
+            safeSet('youcan_mistake_bank', JSON.stringify(state.mistakeBank));
+        }
+
+        function renderMistakeBank() {
+            const el = document.getElementById('mistake-bank-list');
+            if (!el) return;
+            const buckets = { due: [], learning: [], retained: [] };
+            state.revisionModes = state.revisionModes || {};
+            state.mistakeBank.forEach(item => buckets[getMistakeBucket(item)].push(item));
+
+            const dueBtn = document.getElementById('rev-filter-due');
+            const learnBtn = document.getElementById('rev-filter-learning');
+            const retBtn = document.getElementById('rev-filter-retained');
+            if (dueBtn) dueBtn.textContent = `Due (${buckets.due.length})`;
+            if (learnBtn) learnBtn.textContent = `Learning (${buckets.learning.length})`;
+            if (retBtn) retBtn.textContent = `Retained (${buckets.retained.length})`;
+
+            document.querySelectorAll('.rev-tab-btn').forEach(btn => {
+                const active = btn.id === `rev-filter-${state.revFilter}`;
+                btn.className = active
+                    ? 'rev-tab-btn py-1.5 rounded-xl text-[10px] font-bold bg-indigo-600 text-white transition'
+                    : 'rev-tab-btn py-1.5 rounded-xl text-[10px] font-bold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 transition';
+            });
+
+            const list = buckets[state.revFilter] || [];
+            if (!list.length) {
+                el.innerHTML = `<p class="text-[11px] text-slate-400 italic text-center py-3">No items in "${state.revFilter}" yet. Keep speaking!</p>`;
+                return;
+            }
+            const today = getTodayStr();
+            el.innerHTML = list.map(item => {
+                const isRec = isRecognizing && state.micTarget === 'revision' && state.activeRevisionId === item.id;
+                const mode = state.revisionModes[item.id] || 'learn';
+                const showAnswer = mode === 'learn' || item.revealedAt === today;
+                const dueLabel = getMistakeBucket(item) === 'due'
+                    ? 'Due Today'
+                    : (getMistakeBucket(item) === 'retained' ? 'Retained ✓' : `In ${Math.max(1, dayDiff(today, item.nextReview))}d`);
+                const catName = MISTAKE_CATEGORIES[item.category] || 'Expression';
+                return `
+                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-obsidian-800 border border-slate-100 dark:border-obsidian-700 text-[11px] space-y-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-100/70 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${escapeHTML(catName)} · ×${item.freq || 1}</span>
+                        <span class="text-[9px] font-bold ${getMistakeBucket(item) === 'retained' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${dueLabel}</span>
+                    </div>
+                    <p class="text-rose-500 line-through">${escapeHTML(item.original)}</p>
+                    <select data-rev-mode="${escapeHTML(item.id)}" class="text-slate-700 bg-slate-100 rounded p-1 text-[10px]"><option value="learn" ${mode === 'learn' ? 'selected' : ''}>Learn</option><option value="guided" ${mode === 'guided' ? 'selected' : ''}>Guided practice</option><option value="recall" ${mode === 'recall' ? 'selected' : ''}>Recall test</option></select>
+                    ${showAnswer ? `<p class="text-emerald-600 font-semibold">→ ${escapeHTML(item.better)}</p>` : mode === 'guided' ? `<p>Hint: ${escapeHTML(item.better.split(/\s+/).slice(0, 2).join(' '))}…</p>` : '<p class="text-slate-500">Correct the sentence aloud before revealing the answer.</p>'}
+                    ${item.explanationMl ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 font-ml-text">${escapeHTML(item.explanationMl)}</p>` : ''}
+                    <div class="flex gap-1.5 pt-0.5">
+                        <button data-rev-speak="${escapeHTML(item.id)}" class="flex-1 py-1.5 rounded-xl text-[10px] font-bold ${isRec ? 'bg-rose-500 text-white' : 'bg-indigo-600 text-white'} active:scale-95 transition">
+                            ${isRec ? 'Stop & Check' : 'Practice Aloud'}
+                        </button>
+                        <button data-rev-listen="${escapeHTML(item.id)}" class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold bg-slate-200/80 dark:bg-obsidian-700 text-slate-700 dark:text-slate-200 active:scale-95 transition">Listen</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            el.querySelectorAll('[data-rev-mode]').forEach(sel => { sel.onchange = () => { state.revisionModes[sel.dataset.revMode] = sel.value; renderMistakeBank(); }; });
+            el.querySelectorAll('[data-rev-listen]').forEach(btn => {
+                btn.onclick = () => {
+                    const item = state.mistakeBank.find(m => m.id === btn.dataset.revListen);
+                    if (item && ((state.revisionModes[item.id] || 'learn') === 'learn' || item.revealedAt === getTodayStr())) speak(item.better);
+                    else showToast('Complete the recall attempt before listening.');
+                };
+            });
+            el.querySelectorAll('[data-rev-speak]').forEach(btn => {
+                btn.onclick = () => {
+                    if (!recognition) return showToast('Use Chrome on Android for voice input.');
+                    if (state.isEvaluatingRev) return;
+                    const id = btn.dataset.revSpeak;
+                    if (isRecognizing && state.micTarget === 'revision' && state.activeRevisionId === id) {
+                        try { recognition.stop(); } catch {}
+                        return;
+                    }
+                    cancelSpeech();
+                    cancelActiveRecognition();
+                    state.micTarget = 'revision';
+                    state.activeRevisionId = id;
+                    startRecognitionSafely();
+                };
+            });
+        }
+
+        async function evaluateRevisionSpeech(revId, spoken) {
+            const item = state.mistakeBank.find(m => m.id === revId);
+            if (!item || state.isEvaluatingRev) return;
+            const req = ++state.revReqId; state.isEvaluatingRev = true;
+            const banner = document.getElementById('rev-status-banner');
+            const mode = state.revisionModes?.[revId] || 'learn';
+            if (banner) { banner.textContent = 'Checking your spoken correction…'; banner.classList.remove('hidden'); }
+            try {
+                const raw = await callGemini(`Evaluate the student's English correction of this error: ${item.original}. Target meaning: ${item.better}. Accept natural semantically equivalent sentences. Return JSON with Boolean good, feedback, natural.`, [{ role: 'user', parts: [{ text: spoken }] }]);
+                if (req !== state.revReqId) return;
+                const res = validateEvalResponse(raw, item.better), today = getTodayStr();
+                const due = (item.nextReview || today) <= today;
+                const independent = mode === 'recall';
+                item.revisionHistory = item.revisionHistory || [];
+                const eligible = independent && due && !item.revisionHistory.some(h => h.credited === true && h.date === today);
+                item.revisionHistory.push({ date: today, at: new Date().toISOString(), good: res.good, mode, credited: eligible, retained: eligible && res.good && (item.stage || 0) >= 4 });
+                let message;
+                if (eligible && res.good) {
+                    item.lastCreditedDate = today;
+                    item.stage = Math.min(5, (item.stage || 0) + 1);
+                    const days = REVISION_INTERVALS[item.stage - 1];
+                    item.nextReview = addDaysStr(today, days);
+                    item.status = item.stage >= 5 ? 'retained' : 'learning';
+                    recordDailyLog({ evaluated: 1, revisedId: item.id, retained: item.stage === 5 && !item.everRetained ? 1 : 0 });
+                    if (item.stage === 5) item.everRetained = true;
+                    message = `${res.feedback} Next recall in ${days} days.`;
+                } else if (eligible && !res.good) {
+                    item.stage = Math.max(0, (item.stage || 0) - 2);
+                    item.nextReview = addDaysStr(today, 1); item.status = 'due';
+                    recordDailyLog({ evaluated: 1 });
+                    message = `${res.feedback} Try independent recall again tomorrow.`;
+                } else {
+                    recordDailyLog({ evaluated: 1 });
+                    message = `${res.feedback} Practice recorded; no spaced-recall credit.`;
+                }
+                item.revealedAt = today;
+                safeSet('youcan_mistake_bank', JSON.stringify(state.mistakeBank));
+                if (banner) banner.textContent = message;
+                speak(res.feedback); updateWeeklyReportUI();
+            } catch (e) { if (req === state.revReqId && banner) banner.textContent = 'AI evaluation unavailable or invalid. No progress changed.'; }
+            finally { if (req === state.revReqId) { state.isEvaluatingRev = false; state.activeRevisionId = null; renderMistakeBank(); } }
+        }
+
+        // --- Weekly Learning Report UI ---
+        function updateWeeklyReportUI() {
+            const today = getTodayStr();
+            let totalSec = 0, totalEval = 0, totalRev = 0, totalRet = 0;
+            const dayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+            const bars = [];
+            let maxSec = 60;
+            for (let i = 6; i >= 0; i--) {
+                const dStr = addDaysStr(today, -i);
+                const dParts = dStr.split('-').map(Number);
+                const lbl = dayLabels[new Date(dParts[0], dParts[1] - 1, dParts[2]).getDay()];
+                const rec = state.dailyLog[dStr] || { seconds: 0, evaluated: 0, revised: 0, retained: 0 };
+                totalSec += rec.seconds || 0;
+                totalEval += rec.evaluated || 0;
+                totalRev += rec.revised || 0;
+                totalRet += rec.retained || 0;
+                if ((rec.seconds || 0) > maxSec) maxSec = rec.seconds;
+                bars.push({ lbl, sec: rec.seconds || 0, isToday: i === 0 });
+            }
+            const setTxt = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+            setTxt('weekly-mins', `${(totalSec / 60).toFixed(1)}m`);
+            setTxt('weekly-evals', String(totalEval));
+            setTxt('weekly-revised', String(totalRev));
+            setTxt('weekly-retained', String(totalRet));
+            const lifetime = document.getElementById('weekly-lifetime');
+            if (lifetime) lifetime.textContent = `Total currently retained: ${state.mistakeBank.filter(m => m.stage >= 5).length + getRetainedPvCount()} · Due revisions: ${state.mistakeBank.filter(m => getMistakeBucket(m) === 'due').length}`;
+
+            const barWrap = document.getElementById('weekly-bars');
+            if (barWrap) {
+                barWrap.innerHTML = bars.map(b => {
+                    const pct = b.sec > 0 ? Math.max(12, Math.round((b.sec / maxSec) * 100)) : 6;
+                    return `<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                        <div class="w-full rounded-t-md ${b.isToday ? 'bg-indigo-500' : (b.sec > 0 ? 'bg-emerald-500/80' : 'bg-slate-200 dark:bg-obsidian-700')}" style="height:${pct}%"></div>
+                        <span class="text-[9px] font-bold text-slate-400">${b.lbl}</span>
+                    </div>`;
+                }).join('');
+            }
+            const topCat = getTopMistakeCategory();
+            setTxt('weekly-top-cat', topCat ? MISTAKE_CATEGORIES[topCat] : 'General Fluency');
+            setTxt('weekly-rec', topCat
+                ? `Recommendation: ${CATEGORY_OBJECTIVES[topCat]} Practice "Think in English" (Smart mode) for targeted drills.`
+                : 'Recommendation: Aim for 5 minutes of speaking daily and complete your Think in English drill.');
+        }
+
+        // --- Conversation Engine ---
+        async function processSpokenTurn(userText, durationSec = 8, opts = {}) {
+            if (!userText || (state.isProcessingTurn && !opts.demo)) return;
+            const isDemo = Boolean(opts.demo);
+            const myTurnId = ++state.activeTurnReqId;
+            if (!isDemo) state.isProcessingTurn = true;
+            setOrbState('thinking');
+            if (!isDemo) state.history.push({ role: 'user', text: userText });
+            if (!isDemo && !userText.startsWith('Start this roleplay')) state.sessionTurns++;
+
+            const words = userText.trim().split(/\s+/).filter(Boolean).length;
+            const wpm = Math.round((words / Math.max(1, durationSec)) * 60);
+            const fillers = (userText.match(FILLER_REGEX) || []);
+            if (!isDemo && !userText.startsWith('Start this roleplay')) state.sessionFillers += fillers.length;
+
+            if (!userText.startsWith('Start this roleplay')) {
+                document.getElementById('pace-filler-bar').classList.remove('hidden');
+                document.getElementById('metric-wpm').innerHTML = `<i data-lucide="gauge" class="w-3 h-3"></i> ${wpm} WPM`;
+                document.getElementById('metric-fillers').innerHTML = `<i data-lucide="alert-circle" class="w-3 h-3"></i> ${fillers.length} Filler${fillers.length === 1 ? '' : 's'}`;
+                safeCreateIcons();
+            }
+
+            const topCat = getTopMistakeCategory();
+            const memNote = [
+                state.memory.lastTopic ? `Last topic: ${state.memory.lastTopic}.` : '',
+                topCat ? `Recurring weakness: ${MISTAKE_CATEGORIES[topCat]}.` : ''
+            ].filter(Boolean).join(' ');
+
+            const systemPrompt = `You are youCan, a voice-first English speaking coach for Malayalam speakers at ${state.level} level.
+Scenario: ${state.scenario.title}. ${state.scenario.prompt}
+Feedback mode: ${state.feedbackMode === 'natural' ? 'Natural uninterrupted flow' : 'Instant Coach'}. ${memNote}
+Rules:
+1. Keep spoken reply concise (1-3 sentences) and ask only ONE main question.
+2. Accept intelligible Indian English. Never invent pronunciation scores from text.
+3. Label clearly: "Correct", "More Natural", or "Needs Correction".
+4. Categorize mistakeCategory as one of: tense, articles, prepositions, agreement, word_order, vocabulary, natural_expression (or empty string if none).
+Respond ONLY in valid JSON:
+{
+  "reply": "Short natural spoken reply + 1 follow-up question.",
+  "replyMalayalam": "Short 1-line Malayalam meaning.",
+  "status": "Correct | More Natural | Needs Correction",
+  "rephrase": "Natural fluent version of what user said.",
+  "mistakeCategory": "tense | articles | prepositions | agreement | word_order | vocabulary | natural_expression | ",
+  "contrastAvoid": "Optional literal-translation phrase to avoid (or empty).",
+  "contrastSay": "Natural equivalent (or empty).",
+  "phrasalVerb": "One relevant phrasal verb + short example (or empty).",
+  "mlExplanation": "Brief Malayalam nuance.",
+  "scores": { "fluency": 8, "grammar": 8, "vocab": 7 }
+}`;
+            try {
+                const raw = await callGemini(systemPrompt, state.history.slice(-6).map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] })));
+                if (myTurnId !== state.activeTurnReqId) return;
+                applyCoachResponse(userText, validateCoachResponse(raw), { demo: isDemo });
+            } catch {
+                if (myTurnId !== state.activeTurnReqId) return;
+                applyCoachResponse(userText, getSmartFallback(userText), { demo: isDemo, isFallback: true });
+            } finally {
+                if (myTurnId === state.activeTurnReqId) state.isProcessingTurn = false;
+            }
+        }
+
+        function applyCoachResponse(userText, res, opts = {}) {
+            const isDemo = Boolean(opts.demo), isFallback = Boolean(opts.isFallback);
+            if (!isDemo) state.history.push({ role: 'model', text: res.reply });
+            state.aiMlHint = res.replyMalayalam || '';
+            if (!isDemo) {
+                state.memory.lastTopic = state.scenario.title;
+                safeSet('youcan_memory', JSON.stringify(state.memory));
+            }
+            document.getElementById('ai-transcript').textContent = res.reply;
+            const mlHint = document.getElementById('ai-ml-hint');
+            mlHint.textContent = state.aiMlHint; mlHint.classList.add('hidden');
+
+            if (!isDemo && !isFallback && !userText.startsWith('Start this roleplay')) {
+                recordDailyLog({ evaluated: 1 });
+                if (res.status === 'Needs Correction') {
+                    saveMistakeEntry(userText, res.rephrase || userText, res.mistakeCategory, res.mlExplanation);
+                }
+            }
+            if (!isDemo && res.phrasalVerb && !state.sessionExpressions.includes(res.phrasalVerb.split('—')[0].trim())) {
+                state.sessionExpressions.push(res.phrasalVerb.split('—')[0].trim());
+            }
+            if (!isDemo && !state.workoutPaused && !userText.startsWith('Start this roleplay')) {
+                if (state.activeWorkoutType === 'speech') {
+                    state.workoutMetrics.speech.turns++;
+                    if (isFallback) state.workoutMetrics.speech.offlineTurns++;
+                    else state.workoutMetrics.speech.aiTurns++;
+                    saveWorkoutMetrics();
+                    if (state.workoutMetrics.speech.seconds >= 60) markWorkout('speech');
+                } else if (state.activeWorkoutType === 'warmup') {
+                    state.workoutMetrics.warmup.turns++;
+                    if (isFallback) state.workoutMetrics.warmup.offlineTurns++;
+                    else state.workoutMetrics.warmup.aiTurns++;
+                    saveWorkoutMetrics();
+                    if (state.workoutMetrics.warmup.seconds >= 120) markWorkout('warmup');
+                }
+            }
+
+            const showCards = state.feedbackMode === 'instant' && !userText.startsWith('Start this roleplay');
+            const scoreCard = document.getElementById('score-card');
+            const upgradeCard = document.getElementById('upgrade-card');
+            if (showCards && !isFallback && res.scores) {
+                document.getElementById('score-fluency').textContent = `${res.scores.fluency}/10`;
+                document.getElementById('score-grammar').textContent = `${res.scores.grammar}/10`;
+                document.getElementById('score-vocab').textContent = `${res.scores.vocab}/10`;
+                scoreCard.classList.remove('hidden');
+            } else scoreCard.classList.add('hidden');
+
+            if (showCards && res.rephrase) {
+                document.getElementById('upgrade-status-badge').textContent = isFallback ? 'ℹ Basic Practice Mode (No AI)' : `✦ ${res.status || 'Natural Upgrade'}`;
+                document.getElementById('upgrade-rephrase').textContent = isFallback ? 'Detailed AI feedback unavailable right now. Keep speaking!' : `"${res.rephrase}"`;
+                const cRow = document.getElementById('native-contrast-row');
+                if (res.contrastAvoid && res.contrastSay) {
+                    document.getElementById('contrast-avoid').textContent = res.contrastAvoid;
+                    document.getElementById('contrast-say').textContent = res.contrastSay;
+                    cRow.classList.remove('hidden');
+                } else cRow.classList.add('hidden');
+                const pvRow = document.getElementById('upgrade-pv-row');
+                if (res.phrasalVerb) {
+                    document.getElementById('upgrade-pv-text').textContent = res.phrasalVerb;
+                    pvRow.classList.remove('hidden');
+                } else pvRow.classList.add('hidden');
+                document.getElementById('upgrade-ml-text').textContent = res.mlExplanation || '';
+                document.getElementById('upgrade-ml-text').classList.add('hidden');
+                upgradeCard.classList.remove('hidden');
+            } else upgradeCard.classList.add('hidden');
+
+            speak(res.reply, () => {
+                if (!isDemo && !state.workoutPaused && state.autoListen && state.tab === 'speak' && recognition) {
+                    state.micTarget = 'speak';
+                    startRecognitionSafely();
+                }
+            });
+        }
+
+        function getSmartFallback(text) {
+            const lower = text.toLowerCase();
+            if (/busy|work|office|meeting|deadline/.test(lower)) return {
+                reply: "Sounds like a packed day! What's one thing you're looking forward to after wrapping up?",
+                replyMalayalam: "നല്ല തിരക്കുള്ള ദിവസമാണെന്ന് തോന്നുന്നു! ജോലി കഴിഞ്ഞാൽ ചെയ്യാനിരിക്കുന്ന കാര്യമെന്താണ്?",
+                status: "Basic Mode", rephrase: text, phrasalVerb: "wrap up — finish a task or meeting",
+                mlExplanation: "'finish' എന്നതിന് പകരം 'wrap up' ഉപയോഗിക്കാം."
+            };
+            if (/seminar|college|research|study|project/.test(lower)) return {
+                reply: "That sounds like an interesting academic topic! What was the most challenging part?",
+                replyMalayalam: "അത് നല്ലൊരു അക്കാദമിക് വിഷയമാണല്ലോ! ഏറ്റവും ബുദ്ധിമുട്ടായി തോന്നിയത് എന്താണ്?",
+                status: "Basic Mode", rephrase: text, phrasalVerb: "look into — investigate carefully",
+                mlExplanation: "വിശദമായി അന്വേഷിക്കുക എന്നർത്ഥത്തിൽ 'look into' ഉപയോഗിക്കാം."
+            };
+            return {
+                reply: "Got it! Tell me a little more about how that went.",
+                replyMalayalam: "മനസ്സിലായി! അതേക്കുറിച്ച് കുറച്ചുകൂടി പറയാമോ?",
+                status: "Basic Mode", rephrase: text, phrasalVerb: "bring up — introduce a topic",
+                mlExplanation: "ഒരു വിഷയം സംസാരത്തിൽ കൊണ്ടുവരാൻ 'bring up' ഉപയോഗിക്കാം."
+            };
+        }
+
+        async function verifyPhrasalVerbSpeech(spokenSentence) {
+            const pv = PHRASAL_VERBS[state.pvIndex];
+            const myReq = ++state.pvReqId;
+            state.isEvaluatingPv = true;
+            const fb = document.getElementById('pv-feedback');
+            fb.classList.remove('hidden');
+            fb.textContent = 'Checking your spoken sentence...';
+            const systemPrompt = `You are a concise spoken-English coach. The user practiced the expression "${pv.verb}" (${pv.meaning}). They said aloud: "${spokenSentence}". Respond ONLY in JSON: { "good": true/false, "feedback": "1 short encouraging sentence." }`;
+            try {
+                const raw = await callGemini(systemPrompt, [{ role: 'user', parts: [{ text: spokenSentence }] }]);
+                if (myReq !== state.pvReqId) return;
+                const res = validateEvalResponse(raw, pv.example);
+                recordDailyLog({ evaluated: 1 });
+                if (res.good) {
+                    const today = getTodayStr();
+                    const prev = state.pvProgress[pv.verb] || { attempts: 0, successCount: 0, stage: 0, nextReview: today, status: 'learning' };
+                    prev.attempts++;
+                    prev.successCount++;
+                    const wasRetained = prev.status === 'retained';
+                    if ((!prev.lastSuccessDate && !prev.lastCreditedDate && !prev.history?.length) || ((prev.nextReview || today) <= today && prev.lastCreditedDate !== today && prev.lastSuccessDate !== today)) {
+                        prev.lastCreditedDate = today;
+                        prev.stage = Math.min(5, (prev.stage || 0) + 1);
+                        prev.status = prev.stage >= 5 ? 'retained' : 'learning';
+                        prev.nextReview = addDaysStr(today, REVISION_INTERVALS[prev.stage - 1]);
+                        if (!wasRetained && prev.status === 'retained' && !prev.everRetained) { recordDailyLog({ retained: 1 }); prev.everRetained = true; }
+                    }
+                    prev.history = prev.history || [];
+                    prev.history.push({ date: today, sentence: spokenSentence, good: true, credited: prev.lastCreditedDate === today && prev.history.every(h => !(h.credited && h.date === today)), retained: prev.status === 'retained' });
+                    prev.lastSuccessDate = today;
+                    state.pvProgress[pv.verb] = prev;
+                    safeSet('youcan_pv_progress', JSON.stringify(state.pvProgress));
+                    fb.textContent = `✓ ${res.feedback} (${prev.status === 'retained' ? 'Retained!' : 'Practice again once more to retain'})`;
+                    renderPhrasalCard(); updateProgressUI();
+                } else {
+                    const prev = state.pvProgress[pv.verb];
+                    if (prev && prev.nextReview <= getTodayStr()) { prev.stage = Math.max(0, (prev.stage || 0) - 2); prev.status = 'learning'; prev.nextReview = addDaysStr(getTodayStr(), 1); safeSet('youcan_pv_progress', JSON.stringify(state.pvProgress)); }
+                    fb.textContent = res.feedback;
+                }
+                speak(res.feedback);
+            } catch {
+                if (myReq !== state.pvReqId) return;
+                fb.textContent = 'AI evaluation unavailable right now. Attempt recorded, but mastery was not verified.';
+            } finally {
+                if (myReq === state.pvReqId) state.isEvaluatingPv = false;
+            }
+        }
+
+        // --- Navigation & Event Listeners ---
+        function switchTab(tabName) {
+            state.tab = tabName;
+            state.activeTurnReqId++;
+            state.isProcessingTurn = false;
+            cancelSpeech();
+            cancelActiveRecognition();
+            stopSpeechTimer();
+            setOrbState('idle');
+            if (state.activeWorkoutType && state.activeWorkoutType !== 'think' && tabName !== 'speak') {
+                state.workoutPaused = true;
+            }
+            updateWorkoutBarUI();
+            ['speak', 'learn', 'phrasal', 'progress'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName));
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const active = btn.dataset.tab === tabName;
+                btn.classList.toggle('text-indigo-600', active);
+                btn.classList.toggle('dark:text-indigo-400', active);
+                btn.classList.toggle('text-slate-400', !active);
+                btn.classList.toggle('dark:text-slate-500', !active);
+            });
+            if (tabName === 'progress') { updateProgressUI(); updateWeeklyReportUI(); renderMistakeBank(); }
+            if (tabName === 'phrasal') renderPhrasalCard();
+            if (tabName === 'learn') { updateProgressUI(); renderSituations(); renderThinkInEnglish(); }
+        }
+        document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+        document.getElementById('workout-pause-btn').addEventListener('click', () => {
+            state.workoutPaused = !state.workoutPaused;
+            if (state.workoutPaused) { cancelSpeech(); cancelActiveRecognition(); stopSpeechTimer(); setOrbState('idle'); }
+            updateWorkoutBarUI();
+            showToast(state.workoutPaused ? 'Workout paused' : 'Workout resumed');
+        });
+        document.getElementById('workout-exit-btn').addEventListener('click', () => {
+            state.activeWorkoutType = null;
+            state.workoutPaused = false;
+            updateWorkoutBarUI();
+            showToast('Exited workout mode (progress saved)');
+        });
+
+        document.getElementById('mode-toggle-btn').addEventListener('click', () => {
+            state.feedbackMode = state.feedbackMode === 'instant' ? 'natural' : 'instant';
+            safeSet('youcan_feedback_mode', state.feedbackMode);
+            updateModeUI();
+            showToast(state.feedbackMode === 'instant' ? 'Instant Coach Mode' : 'Natural Uninterrupted Mode');
+        });
+        document.getElementById('auto-listen-btn').addEventListener('click', () => {
+            state.autoListen = !state.autoListen;
+            safeSet('youcan_autolisten', String(state.autoListen));
+            updateModeUI();
+            showToast(state.autoListen ? 'Auto-Listen ON' : 'Auto-Listen OFF');
+        });
+        document.getElementById('level-cycle-btn').addEventListener('click', () => {
+            state.level = LEVELS[(LEVELS.indexOf(state.level) + 1) % LEVELS.length];
+            safeSet('youcan_level', state.level); updateLevelUI();
+            showToast(`Level set to ${LEVEL_NAMES[state.level]}`);
+        });
+        document.querySelectorAll('.prog-level-btn').forEach(btn => btn.addEventListener('click', () => {
+            state.level = btn.dataset.setLevel;
+            safeSet('youcan_level', state.level); updateLevelUI();
+            showToast(`Level set to ${LEVEL_NAMES[state.level]}`);
+        }));
+        document.getElementById('speed-cycle-btn').addEventListener('click', () => {
+            state.speedIndex = (state.speedIndex + 1) % SPEEDS.length;
+            document.getElementById('header-speed').textContent = `${SPEEDS[state.speedIndex].toFixed(2).replace(/\.00$/, '.0')}x`;
+            showToast(`Voice speed: ${SPEEDS[state.speedIndex]}x`);
+        });
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('theme-icon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            safeCreateIcons();
+        });
+
+        document.querySelectorAll('.timer-preset-btn').forEach(btn => btn.addEventListener('click', () => {
+            state.timerPreset = parseInt(btn.dataset.timer, 10);
+            state.timerRemaining = state.timerPreset;
+            document.getElementById('timer-display').textContent = formatTime(state.timerRemaining);
+            document.querySelectorAll('.timer-preset-btn').forEach(b => {
+                b.className = b === btn
+                    ? 'timer-preset-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-600 text-white'
+                    : 'timer-preset-btn px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/70 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300';
+            });
+        }));
+
+        document.getElementById('voice-orb-btn').addEventListener('click', () => {
+            if (!recognition) { showMicBlockedHelp(); return; }
+            state.micTarget = 'speak';
+            if (state.orbState === 'speaking') { cancelSpeech(); setOrbState('idle'); }
+            else if (state.orbState === 'listening' || isRecognizing) { try { recognition.stop(); } catch {} }
+            else if (state.orbState === 'idle' && !state.isProcessingTurn) {
+                if (state.workoutPaused) state.workoutPaused = false;
+                updateWorkoutBarUI();
+                cancelSpeech();
+                startRecognitionSafely();
+            }
+        });
+        document.getElementById('demo-speak-btn').addEventListener('click', () => {
+            const sample = "I've been really busy with work today, so I'm just trying to figure out my weekend plans.";
+            document.getElementById('user-transcript-wrap').classList.remove('hidden');
+            document.getElementById('user-transcript').textContent = sample;
+            processSpokenTurn(sample, 8, { demo: true });
+        });
+        document.getElementById('replay-ai-btn').addEventListener('click', () => speak(document.getElementById('ai-transcript').textContent));
+        document.getElementById('toggle-ai-ml-btn').addEventListener('click', () => {
+            const el = document.getElementById('ai-ml-hint');
+            el.textContent = state.aiMlHint; el.classList.toggle('hidden');
+        });
+        document.getElementById('speak-rephrase-btn').addEventListener('click', () => speak(document.getElementById('upgrade-rephrase').textContent.replace(/"/g, '')));
+        document.getElementById('upgrade-ml-toggle').addEventListener('click', () => {
+            document.getElementById('upgrade-ml-text').classList.toggle('hidden');
+            document.getElementById('upgrade-ml-chevron').classList.toggle('rotate-180');
+        });
+        document.getElementById('new-chat-btn').addEventListener('click', () => {
+            state.activeTurnReqId++;
+            state.isProcessingTurn = false;
+            state.activeWorkoutType = null;
+            state.workoutPaused = false;
+            updateWorkoutBarUI();
+            cancelSpeech(); cancelActiveRecognition();
+            state.history = []; state.sessionTurns = 0; state.sessionSeconds = 0; state.sessionFillers = 0; state.sessionExpressions = []; state.sessionMistakes = [];
+            ['upgrade-card', 'score-card', 'pace-filler-bar', 'user-transcript-wrap'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            const opener = "Fresh start! What's on your mind today? Just tap the orb and talk naturally.";
+            document.getElementById('ai-transcript').textContent = opener;
+            state.aiMlHint = 'പുതിയ സംഭാഷണം തുടങ്ങാം!';
+            speak(opener);
+        });
+
+        // Summary Modal
+        document.getElementById('end-session-btn').addEventListener('click', () => {
+            document.getElementById('sum-turns').textContent = state.sessionTurns;
+            document.getElementById('sum-mins').textContent = (state.sessionSeconds / 60).toFixed(1);
+            document.getElementById('sum-fillers').textContent = state.sessionFillers;
+            document.getElementById('sum-expressions').textContent = state.sessionExpressions.length
+                ? `Expressions practiced: ${state.sessionExpressions.join(', ')}`
+                : 'Keep speaking to unlock expressions and personalized feedback!';
+            const mWrap = document.getElementById('sum-mistakes-wrap');
+            const mList = document.getElementById('sum-mistakes-list');
+            if (state.sessionMistakes.length) {
+                mList.innerHTML = state.sessionMistakes.slice(0, 4).map(m =>
+                    `<div class="p-2 rounded-xl bg-slate-50 dark:bg-obsidian-800"><span class="text-rose-500 line-through">${escapeHTML(m.original)}</span> → <span class="text-emerald-600 dark:text-emerald-400 font-semibold">${escapeHTML(m.better)}</span></div>`
+                ).join('');
+                mWrap.classList.remove('hidden');
+            } else {
+                mWrap.classList.add('hidden');
+            }
+            const topCat = getTopMistakeCategory();
+            document.getElementById('sum-next-focus').textContent = topCat
+                ? `Next Goal (${MISTAKE_CATEGORIES[topCat]}): ${CATEGORY_OBJECTIVES[topCat]}`
+                : 'Next Goal: Try speaking continuously for 60 seconds in Public Speaking mode.';
+            document.getElementById('summary-modal').classList.remove('hidden');
+        });
+        ['close-summary-btn', 'summary-done-btn'].forEach(id => document.getElementById(id).addEventListener('click', () => document.getElementById('summary-modal').classList.add('hidden')));
+
+        // Learn Tab & Adaptive Think in English
+        const markWorkout = (id) => {
+            const today = getTodayStr();
+            if (safeGet('youcan_workout_date', '') !== today) state.workoutDone = new Set();
+            state.workoutDone.add(id);
+            safeSet('youcan_workout_date', today);
+            safeSet('youcan_workout_done', JSON.stringify([...state.workoutDone]));
+            updateProgressUI();
+        };
+        function startScenario(s, workoutType = null) {
+            state.activeWorkoutType = workoutType;
+            state.workoutPaused = false;
+            state.scenario = s; state.history = [];
+            document.getElementById('active-scenario-label').textContent = s.title;
+            document.getElementById('speech-timer-bar').classList.toggle('hidden', s.id !== 'public_speaking');
+            ['upgrade-card', 'score-card', 'pace-filler-bar', 'user-transcript-wrap'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            switchTab('speak');
+            updateWorkoutBarUI();
+            processSpokenTurn(`Start this roleplay now: ${s.title}. Give a short 1-sentence natural opener.`);
+        }
+        function renderSituations() {
+            const c = document.getElementById('situations-list'); c.innerHTML = '';
+            SITUATIONS.forEach(s => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-3.5 rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-obsidian-700 flex items-center gap-3 active:scale-[0.98] transition';
+                btn.innerHTML = `<div class="w-10 h-10 rounded-xl bg-gradient-to-br ${s.color} flex items-center justify-center text-white shrink-0"><i data-lucide="${s.icon}" class="w-4 h-4"></i></div>
+                <div class="min-w-0 flex-1"><h3 class="font-display font-bold text-xs text-slate-900 dark:text-white truncate">${s.title}</h3><p class="text-[10px] text-slate-500 font-ml-text truncate">${s.ml}</p></div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>`;
+                btn.onclick = () => startScenario(s);
+                c.appendChild(btn);
+            });
+            safeCreateIcons();
+        }
+        function pickNextTieIndex() {
+            const topCat = getTopMistakeCategory();
+            let pool = THINK_IN_ENGLISH.map((item, idx) => ({ item, idx }));
+            if (['A1', 'A2', 'B1', 'B2', 'C1'].includes(state.tieFilter)) {
+                pool = pool.filter(p => p.item.level === state.tieFilter);
+            } else if (state.tieFilter === 'smart') {
+                const weaknessPool = topCat ? pool.filter(p => p.item.cat === topCat) : [];
+                const levelPool = pool.filter(p => p.item.level === state.level || (state.level === 'B2' && p.item.level === 'B1'));
+                if (weaknessPool.length && Math.random() < 0.55) pool = weaknessPool;
+                else if (levelPool.length) pool = levelPool;
+            }
+            const retry = pool.filter(p => state.workoutMetrics.think.incorrectIds?.includes(p.item.id) && !state.tieRecentIds.slice(-3).includes(p.item.id));
+            if (retry.length && Math.random() < 0.4) pool = retry;
+            const fresh = pool.filter(p => !state.tieRecentIds.includes(p.item.id));
+            const finalPool = fresh.length ? fresh : pool;
+            const pick = finalPool[Math.floor(Math.random() * finalPool.length)] || { item: THINK_IN_ENGLISH[0], idx: 0 };
+            state.tieRecentIds.push(pick.item.id);
+            if (state.tieRecentIds.length > 20) state.tieRecentIds.shift();
+            return pick.idx;
+        }
+        function renderThinkInEnglish() {
+            const item = THINK_IN_ENGLISH[state.tieIndex] || THINK_IN_ENGLISH[0];
+            state.tieAssisted = false;
+            state.tieHintStep = 0;
+            const catLabel = MISTAKE_CATEGORIES[item.cat] || 'Expression';
+            document.getElementById('tie-meta-badge').textContent = `${item.level} · ${item.ctx} · ${catLabel}`;
+            document.getElementById('tie-ml').textContent = item.ml;
+            const nat = document.getElementById('tie-natural');
+            nat.textContent = item.natural; nat.classList.add('hidden');
+            document.getElementById('tie-hint-box').classList.add('hidden');
+            document.getElementById('tie-user-said').classList.add('hidden');
+            document.getElementById('tie-feedback').classList.add('hidden');
+
+            const tm = state.workoutMetrics.think;
+            document.getElementById('tie-stats-bar').textContent =
+                `Evaluated: ${tm.evaluatedIds.length}/5 · Correct: ${tm.correctIds.length}/3 · Attempts: ${tm.attempts}`;
+        }
+        async function evaluateThinkInEnglish(spokenText) {
+            const item = THINK_IN_ENGLISH[state.tieIndex];
+            if (!item || state.isEvaluatingTie) return;
+            const myReqId = ++state.tieReqId;
+            const myIndex = state.tieIndex;
+            const nextBtn = document.getElementById('tie-next-btn');
+            const speakBtn = document.getElementById('tie-speak-answer-btn');
+            state.isEvaluatingTie = true;
+            if (nextBtn) nextBtn.disabled = true;
+            if (speakBtn) speakBtn.disabled = true;
+
+            const saidEl = document.getElementById('tie-user-said');
+            const fbEl = document.getElementById('tie-feedback');
+            const natEl = document.getElementById('tie-natural');
+            saidEl.textContent = `You said: "${spokenText}"`;
+            saidEl.classList.remove('hidden');
+            fbEl.textContent = 'Checking your translation...';
+            fbEl.classList.remove('hidden');
+
+            state.workoutMetrics.think.attempts++;
+            saveWorkoutMetrics();
+
+            const sys = `You are a concise Malayalam-to-English speaking coach.
+Malayalam prompt: "${item.ml}". Model natural English: "${item.natural}".
+Student said aloud: "${spokenText}".
+Respond ONLY in JSON: { "good": true/false, "feedback": "1 short encouraging sentence evaluating meaning and naturalness.", "natural": "Best natural English version." }`;
+            try {
+                const raw = await callGemini(sys, [{ role: 'user', parts: [{ text: spokenText }] }]);
+                if (myReqId !== state.tieReqId || myIndex !== state.tieIndex) return;
+                const res = validateEvalResponse(raw, item.natural);
+                fbEl.textContent = `${res.good ? '✓ ' : ''}${res.feedback}`;
+                natEl.textContent = `Natural: "${res.natural}"`;
+                natEl.classList.remove('hidden');
+
+                const tm = state.workoutMetrics.think;
+                if (!tm.evaluatedIds.includes(item.id)) tm.evaluatedIds.push(item.id);
+                if (res.good && !state.tieAssisted) {
+                    if (!tm.correctIds.includes(item.id)) tm.correctIds.push(item.id);
+                    tm.incorrectIds = tm.incorrectIds.filter(id => id !== item.id);
+                } else if (!res.good) {
+                    if (!tm.incorrectIds.includes(item.id)) tm.incorrectIds.push(item.id);
+                    saveMistakeEntry(spokenText, res.natural, item.cat, `Prompt: ${item.ml}`);
+                }
+                saveWorkoutMetrics();
+                recordDailyLog({ evaluated: 1 });
+
+                if (tm.evaluatedIds.length >= 5 && tm.correctIds.length >= 3) {
+                    markWorkout('think');
+                }
+                document.getElementById('tie-stats-bar').textContent =
+                    `Evaluated: ${tm.evaluatedIds.length}/5 · Correct: ${tm.correctIds.length}/3 · Attempts: ${tm.attempts}`;
+                updateProgressUI();
+                speak(res.feedback);
+            } catch {
+                if (myReqId !== state.tieReqId || myIndex !== state.tieIndex) return;
+                fbEl.textContent = 'AI evaluation unavailable right now. Compare your sentence with the natural version below:';
+                natEl.textContent = `Natural: "${item.natural}"`;
+                natEl.classList.remove('hidden');
+            } finally {
+                if (myReqId === state.tieReqId) {
+                    state.isEvaluatingTie = false;
+                    if (nextBtn) nextBtn.disabled = false;
+                    if (speakBtn) speakBtn.disabled = false;
+                }
+            }
+        }
+        document.getElementById('tie-speak-answer-btn').addEventListener('click', () => {
+            if (!recognition) return showToast('Use Chrome on Android for voice input.');
+            if (state.isEvaluatingTie) return;
+            cancelSpeech();
+            state.micTarget = 'think';
+            startRecognitionSafely();
+        });
+        document.getElementById('tie-hint-btn').addEventListener('click', () => {
+            const words = THINK_IN_ENGLISH[state.tieIndex].natural.split(/\s+/);
+            const hintBox = document.getElementById('tie-hint-box');
+            state.tieHintStep = Math.min(2, state.tieHintStep + 1);
+            if (state.tieHintStep === 1) {
+                hintBox.textContent = `Hint 1 (starts with): "${words.slice(0, 2).join(' ')}..."`;
+            } else {
+                const half = Math.max(2, Math.ceil(words.length / 2));
+                hintBox.textContent = `Hint 2: "${words.slice(0, half).join(' ')}..." (${words.length} words)`;
+            }
+            hintBox.classList.remove('hidden');
+        });
+        document.getElementById('tie-reveal-btn').addEventListener('click', () => { state.tieAssisted = true; document.getElementById('tie-natural').classList.remove('hidden'); });
+        document.getElementById('tie-speak-btn').addEventListener('click', () => {
+            state.tieAssisted = true;
+            document.getElementById('tie-natural').classList.remove('hidden');
+            speak(THINK_IN_ENGLISH[state.tieIndex].natural);
+        });
+        document.getElementById('tie-filter-select').addEventListener('change', (e) => {
+            state.tieFilter = e.target.value;
+            state.tieReqId++;
+            state.tieIndex = pickNextTieIndex();
+            renderThinkInEnglish();
+        });
+        document.getElementById('tie-next-btn').addEventListener('click', () => {
+            if (state.isEvaluatingTie) return;
+            state.tieReqId++;
+            state.tieIndex = pickNextTieIndex();
+            renderThinkInEnglish();
+        });
+        document.getElementById('wo-warmup').addEventListener('click', () => startScenario(SITUATIONS[3], 'warmup'));
+        document.getElementById('wo-think').addEventListener('click', () => {
+            state.activeWorkoutType = 'think';
+            document.getElementById('tie-ml').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast('Complete 5 distinct Qs (3 correct) to finish!');
+        });
+        document.getElementById('wo-speech').addEventListener('click', () => startScenario(SITUATIONS[0], 'speech'));
+        document.getElementById('custom-scenario-btn').addEventListener('click', () => {
+            const val = document.getElementById('custom-scenario-input').value.trim();
+            if (!val) return showToast('Enter a scenario first.');
+            startScenario({ id: 'custom', title: val.slice(0, 28), prompt: val });
+        });
+
+        // Revision Filter Buttons
+        ['due', 'learning', 'retained'].forEach(f => {
+            const btn = document.getElementById(`rev-filter-${f}`);
+            if (btn) btn.addEventListener('click', () => { state.revFilter = f; renderMistakeBank(); });
+        });
+
+        // Shadow Lab
+        function renderPhrasalCard() {
+            const pv = PHRASAL_VERBS[state.pvIndex];
+            document.getElementById('pv-counter').textContent = `${state.pvIndex + 1} / ${PHRASAL_VERBS.length}`;
+            document.getElementById('pv-level-badge').textContent = `${pv.level} Spoken`;
+            document.getElementById('pv-verb').textContent = pv.verb;
+            document.getElementById('pv-meaning').textContent = pv.meaning;
+            document.getElementById('pv-example').textContent = `"${pv.example}"`;
+            const ml = document.getElementById('pv-ml-text'); ml.textContent = pv.ml; ml.classList.add('hidden');
+
+            const prog = state.pvProgress[pv.verb];
+            const badge = document.getElementById('pv-mastered-badge');
+            if (!prog) {
+                badge.classList.add('hidden');
+            } else if (prog.status === 'retained') {
+                badge.textContent = '✓ Retained';
+                badge.className = 'text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400';
+            } else {
+                badge.textContent = `Learning (${prog.successCount}/2)`;
+                badge.className = 'text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400';
+            }
+        }
+        document.getElementById('pv-audio-btn').addEventListener('click', () => speak(`${PHRASAL_VERBS[state.pvIndex].verb}. ${PHRASAL_VERBS[state.pvIndex].example}`));
+        document.getElementById('pv-shadow-btn').addEventListener('click', () => {
+            speak(PHRASAL_VERBS[state.pvIndex].example, () => {
+                if (recognition) { state.micTarget = 'phrasal'; startRecognitionSafely(); }
+            });
+        });
+        document.getElementById('pv-ml-toggle').addEventListener('click', () => document.getElementById('pv-ml-text').classList.toggle('hidden'));
+        document.getElementById('pv-prev-btn').addEventListener('click', () => { state.pvIndex = (state.pvIndex - 1 + PHRASAL_VERBS.length) % PHRASAL_VERBS.length; document.getElementById('pv-feedback').classList.add('hidden'); renderPhrasalCard(); });
+        document.getElementById('pv-next-btn').addEventListener('click', () => { state.pvIndex = (state.pvIndex + 1) % PHRASAL_VERBS.length; document.getElementById('pv-feedback').classList.add('hidden'); renderPhrasalCard(); });
+        document.getElementById('pv-say-btn').addEventListener('click', () => {
+            if (!recognition) return showToast('Use Chrome on Android for voice input.');
+            if (state.isEvaluatingPv) return;
+            cancelSpeech(); state.micTarget = 'phrasal'; startRecognitionSafely();
+        });
+
+        // Progress & Settings
+        function updateProgressUI() {
+            document.getElementById('stat-streak').textContent = state.streak;
+            document.getElementById('stat-minutes').textContent = (state.secondsSpoken / 60).toFixed(1);
+            document.getElementById('stat-pvs').textContent = `${getRetainedPvCount()} / ${PHRASAL_VERBS.length}`;
+            document.getElementById('workout-progress-label').textContent = `${state.workoutDone.size} / 3`;
+            const objEl = document.getElementById('daily-objective-text');
+            if (objEl) objEl.textContent = `Today's Goal: ${getDailyObjective()}`;
+
+            const wm = state.workoutMetrics;
+            const setCheck = (id, text) => { const e = document.getElementById(id); if (e) e.textContent = text; };
+            setCheck('wo-check-warmup', state.workoutDone.has('warmup') ? (wm.warmup.aiTurns > 0 ? 'Done ✓' : 'Practiced ✓') : `${wm.warmup.seconds}s / 120s`);
+            setCheck('wo-check-think', state.workoutDone.has('think') ? 'Done ✓' : `${wm.think.evaluatedIds.length}/5 Qs (${wm.think.correctIds.length}✓)`);
+            setCheck('wo-check-speech', state.workoutDone.has('speech') ? (wm.speech.aiTurns > 0 ? 'Done ✓' : 'Practiced ✓') : `${wm.speech.seconds}s / 60s`);
+
+            const savedKey = safeGet('youcan_api_key', '');
+            const statusEl = document.getElementById('api-key-status');
+            if (statusEl) {
+                statusEl.textContent = savedKey ? 'Saved ✓' : 'Optional';
+                statusEl.className = savedKey
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-obsidian-800 text-slate-500';
+            }
+        }
+        document.getElementById('clear-mistakes-btn').addEventListener('click', () => {
+            state.mistakeBank = []; safeSet('youcan_mistake_bank', '[]'); renderMistakeBank(); showToast('Revision deck cleared.');
+        });
+        document.getElementById('api-key-input').value = safeGet('youcan_api_key', '');
+        document.getElementById('save-api-key-btn').addEventListener('click', () => {
+            const val = document.getElementById('api-key-input').value.trim();
+            if (val) { safeSet('youcan_api_key', val); showToast('API Key saved!'); }
+            else { safeRemove('youcan_api_key'); showToast('API Key cleared.'); }
+            updateProgressUI();
+        });
+
+        // Version 7: preserve V6 history; reset only genuinely unverified legacy records.
+        const storageOK = (() => { try { const k='youcan_storage_probe'; localStorage.setItem(k,'1'); localStorage.removeItem(k); return true; } catch { return false; } })();
+        state.mistakeBank.forEach(m => {
+            if (!Array.isArray(m.revisionHistory)) {
+                m.revisionHistory = [];
+                if (m.stage > 0) { m.stage = 0; m.status = 'due'; m.nextReview = getTodayStr(); }
+            }
+            m.everRetained = m.everRetained === true || m.revisionHistory.some(h => h && h.good === true && h.credited === true && h.retained === true);
+            m.lastCreditedDate = m.lastCreditedDate || [...m.revisionHistory].reverse().find(h => h && h.credited === true)?.date || null;
+        });
+        Object.values(state.pvProgress).forEach(m => {
+            if (m && !Array.isArray(m.history)) { m.history = []; m.stage = 0; m.status = 'learning'; m.nextReview = getTodayStr(); }
+            if (m) {
+                m.everRetained = m.everRetained === true || m.history.some(h => h && h.retained === true);
+                m.lastCreditedDate = m.lastCreditedDate || m.lastSuccessDate || [...m.history].reverse().find(h => h && h.credited === true)?.date || null;
+            }
+        });
+        safeSet('youcan_mistake_bank', JSON.stringify(state.mistakeBank));
+        safeSet('youcan_pv_progress', JSON.stringify(state.pvProgress));
+        safeSet('youcan_schema_version', '7');
+        if (!storageOK) showToast('Browser storage unavailable. Export may not preserve this session.');
+
+        // Version 7 backup: exclude API key and temporary storage probe key
+        const backupKeys = [...new Set(Array.from(document.documentElement.outerHTML.matchAll(/youcan_[a-zA-Z0-9_]+/g), m => m[0]))].filter(k => k !== 'youcan_api_key' && k !== 'youcan_storage_probe');
+        const jsonTypes = {youcan_mistake_bank:'array',youcan_pv_progress:'object',youcan_daily_log:'object',youcan_workout_metrics:'object',youcan_workout_done:'array',youcan_memory:'object',youcan_mastered_pvs:'array'};
+        function validateBackup(data) {
+            if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Missing backup data.');
+            const entries = Object.entries(data);
+            if (!entries.length) throw Error('Backup contains no settings.');
+            for (const [k,v] of entries) {
+                if (!backupKeys.includes(k) || typeof v !== 'string') throw Error('Unknown or invalid backup field.');
+                if (jsonTypes[k]) {
+                    const parsed = JSON.parse(v);
+                    if (jsonTypes[k] === 'array' ? !Array.isArray(parsed) : !parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw Error('Invalid ' + k);
+                    if (k === 'youcan_mistake_bank' && parsed.some(m => !m || typeof m.original !== 'string' || (m.revisionHistory !== undefined && !Array.isArray(m.revisionHistory)))) throw Error('Invalid mistake records.');
+                    if (k === 'youcan_pv_progress' && Object.values(parsed).some(m => !m || typeof m !== 'object' || Array.isArray(m) || (m.history !== undefined && !Array.isArray(m.history)))) throw Error('Invalid expression records.');
+                }
+                if (k === 'youcan_level' && !['A1','A2','B1','B2','C1'].includes(v)) throw Error('Invalid level.');
+                if (k === 'youcan_feedback_mode' && !['instant','natural'].includes(v)) throw Error('Invalid feedback setting.');
+                if (k === 'youcan_autolisten' && !['true','false'].includes(v)) throw Error('Invalid listening setting.');
+                if (['youcan_streak','youcan_seconds'].includes(k) && !/^\d+$/.test(v)) throw Error('Invalid numeric setting.');
+                if (['youcan_last_active_date','youcan_workout_date'].includes(k) && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) throw Error('Invalid date.');
+                if (k === 'youcan_schema_version' && !/^[1-7]$/.test(v)) throw Error('Unsupported schema version.');
+            }
+            return entries;
+        }
+        document.getElementById('yc-export')?.addEventListener('click', () => {
+            const data = { version: 7, exportedAt: new Date().toISOString(), data: {} };
+            backupKeys.forEach(k => { const v = safeGet(k, null); if (v !== null) data.data[k] = v; });
+            const u = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+            const a = document.createElement('a'); a.href = u; a.download = 'youcan-progress-v7.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+        });
+        document.getElementById('yc-import')?.addEventListener('click', () => document.getElementById('yc-import-file')?.click());
+        document.getElementById('yc-import-file')?.addEventListener('change', async e => {
+            try {
+                if (!storageOK) throw Error('Browser storage is unavailable.');
+                const f = e.target.files[0];
+                if (!f || f.size > 5000000) throw Error('Select a backup under 5 MB.');
+                const b = JSON.parse(await f.text());
+                if (![6,7].includes(b.version)) throw Error('Unsupported backup version.');
+                const entries = validateBackup(b.data);
+                if (!confirm('Restore backup? Existing saved progress and settings will be replaced. Export your current data first if needed.')) return;
+                const before = backupKeys.map(k => [k,localStorage.getItem(k)]);
+                try {
+                    backupKeys.forEach(k => localStorage.removeItem(k));
+                    entries.forEach(([k,v]) => localStorage.setItem(k,v));
+                } catch (err) {
+                    before.forEach(([k,v]) => { if(v === null) localStorage.removeItem(k); else localStorage.setItem(k,v); });
+                    throw err;
+                }
+                showToast('Progress imported. Reloading…');
+                setTimeout(() => location.reload(), 600);
+            } catch (err) { showToast('Import failed: ' + (err.message || 'Invalid backup.')); }
+            finally { e.target.value = ''; }
+        });
+
+        // AI: New Exercise Button
+        const tieBtn = document.getElementById('tie-next-btn');
+        if (tieBtn) tieBtn.insertAdjacentHTML('afterend', '<button id="yc-generate" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">AI +</button>');
+        document.getElementById('yc-generate')?.addEventListener('click', async e => {
+            if (state.isEvaluatingTie) return;
+            e.target.disabled = true;
+            try {
+                const raw = await callGemini('Generate one unique Malayalam-to-English exercise about ' + (getTopMistakeCategory() || 'everyday communication') + '. Return JSON: ml (Malayalam script), natural (English), level (A1-C1), cat (tense/articles/prepositions/agreement/word_order/vocabulary/natural_expression). No duplicate: ' + THINK_IN_ENGLISH.slice(-10).map(x => x.ml).join('; '), [{ role: 'user', parts: [{ text: 'Create exercise' }] }]);
+                if (!raw || typeof raw.ml !== 'string' || !/[\u0D00-\u0D7F]/.test(raw.ml) || typeof raw.natural !== 'string' || !['A1', 'A2', 'B1', 'B2', 'C1'].includes(raw.level) || THINK_IN_ENGLISH.some(x => x.ml.trim() === raw.ml.trim())) throw Error();
+                THINK_IN_ENGLISH.push({ id: 'generated_' + Date.now(), ml: raw.ml.trim(), natural: raw.natural.trim(), level: raw.level, cat: MISTAKE_CATEGORIES[raw.cat] ? raw.cat : (getTopMistakeCategory() || 'natural_expression'), ctx: 'Everyday' });
+                state.tieIndex = THINK_IN_ENGLISH.length - 1; renderThinkInEnglish();
+            } catch { showToast('AI exercise unavailable. Curated exercises remain available.'); }
+            finally { e.target.disabled = false; }
+        });
+
+        // Boot
+        updateLevelUI();
+        updateModeUI();
+        state.tieIndex = pickNextTieIndex();
+        renderSituations();
+        renderThinkInEnglish();
+        renderPhrasalCard();
+        updateProgressUI();
+        updateWeeklyReportUI();
+        renderMistakeBank();
+        updateWorkoutBarUI();
+        safeCreateIcons();
+    </script>
+</body>
+</html>
